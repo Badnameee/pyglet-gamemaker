@@ -34,11 +34,9 @@ if TYPE_CHECKING:
 
 
 class Text(Label, Widget):
-	"""A 2D label.
+	"""A 2D label. Supports anchoring and rotation around anchor.
 
 	See `~pgm.gui.widget.Widget` for information regarding anchoring.
-
-	Does not support rotating around anchor point (rotates about bottomleft).
 	"""
 
 	#* Instance vars
@@ -102,7 +100,7 @@ class Text(Label, Widget):
 		self.font_info = self._process_font_info(font_info)
 
 		# Verify scene attrs
-		self.window = self._verify_window(window, necessary=False)  # fmt: skip  #! Technically necessary=True if pos is dynamic
+		self.window = self._verify_window(window, necessary=self._pos_is_dynamic(x, y))  # fmt: skip  #! Technically necessary=True if pos is dynamic
 		x, y = self._verify_pos(x, y)
 		batch = self._verify_batch(batch)
 		group = self._verify_group(group, attr_name='text_group')

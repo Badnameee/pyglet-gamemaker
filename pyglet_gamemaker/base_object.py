@@ -78,6 +78,35 @@ class BaseObject(EventDispatcher, ABC):
 
 		return tuple(new)  # type: ignore[return-value]
 
+	def _pos_is_dynamic(self, x: float | None, y: float | None) -> bool:
+		"""Return True if pos is dynamic.
+
+		Args:
+			x (float | None):
+				x pos of object
+			y (float | None):
+				y pos of object
+
+		Returns:
+			bool: True if pos if dynamic
+		"""
+		#* Gray areas are considered not dynamic
+		
+		# Actual numbers passed in
+		if x is not None and y is not None:
+			return False
+
+		# No WIDGET_POS for item, gray area
+		if self.scene is None or self.ID not in self.scene.WIDGET_POS:
+			return False
+
+		if x is None and isinstance(self.scene.WIDGET_POS[self.ID][0], str):
+			return True
+		if y is None and isinstance(self.scene.WIDGET_POS[self.ID][1], str): # noqa: SIM103
+			return True
+
+		return False
+
 	def _verify_pos(
 		self, x: float | None, y: float | None, x_name: str = 'x', y_name: str = 'y'
 	) -> Point2D:

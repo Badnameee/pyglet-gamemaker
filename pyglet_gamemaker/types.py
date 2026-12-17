@@ -21,6 +21,8 @@
 - ButtonStatus: All possible button pressing statuses
 - TriggerStatus: A bit flag for trigger statuses
 - TriggerInteractType: All types of trigger interaction types
+- HasHitbox: Protocol Class for an object with a trigger attribute
+- HasID: Protocol Class for an object with an ID attribute
 """
 
 from __future__ import annotations
@@ -49,6 +51,8 @@ __all__ = [
 	'ButtonStatus',
 	'TriggerStatus',
 	'TriggerInteractType',
+	'HasHitbox',
+	'HasID',
 ]
 
 
@@ -115,14 +119,14 @@ class TriggerInteractType(IntEnum):
 
 @runtime_checkable
 class HasHitbox(Protocol):
-	"""Class Protocol for an object with a trigger attribute."""
+	"""Protocol Class for an object with a trigger attribute."""
 
 	trigger: Trigger
 
 
 @runtime_checkable
 class HasID(Protocol):
-	"""Class Protocol for an object with an ID attribute."""
+	"""Protocol Class for an object with an ID attribute."""
 
 	ID: str
 
