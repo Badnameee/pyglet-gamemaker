@@ -701,7 +701,6 @@ class Trigger(BaseObject):
 		)
 
 	def _calc_anchor(self) -> None:
-
 		anchor_x: float = self._anchor[0]
 		anchor_y: float = self._anchor[1]
 

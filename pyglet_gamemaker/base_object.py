@@ -91,7 +91,7 @@ class BaseObject(EventDispatcher, ABC):
 			bool: True if pos if dynamic
 		"""
 		#* Gray areas are considered not dynamic
-		
+
 		# Actual numbers passed in
 		if x is not None and y is not None:
 			return False
@@ -102,7 +102,7 @@ class BaseObject(EventDispatcher, ABC):
 
 		if x is None and isinstance(self.scene.WIDGET_POS[self.ID][0], str):
 			return True
-		if y is None and isinstance(self.scene.WIDGET_POS[self.ID][1], str): # noqa: SIM103
+		if y is None and isinstance(self.scene.WIDGET_POS[self.ID][1], str):  # noqa: SIM103
 			return True
 
 		return False
@@ -147,7 +147,7 @@ class BaseObject(EventDispatcher, ABC):
 		return self._convert_dynamic_pos(x, y)  # type: ignore[arg-type]
 
 	def _verify_window(
-		self, window: Window | None, name: str = 'window', necessary: bool = True
+		self, window: Window | None, name: str = 'window', necessary: bool = False
 	) -> Window | None:
 		"""Verify window is set either in arg or in scene, reterning verified window.
 
@@ -159,6 +159,7 @@ class BaseObject(EventDispatcher, ABC):
 				Defaults to 'window'.
 			necessary (bool, optional):
 				If True, window is necessary, if False, can return None.
+				Defaults to False.
 
 		Returns:
 			Window | None: New window, or None if not necessary and not found
@@ -169,7 +170,9 @@ class BaseObject(EventDispatcher, ABC):
 			return None
 		return window or self.scene.window  # type: ignore[union-attr]
 
-	def _verify_batch(self, batch: Batch | None, name: str = 'batch') -> Batch:
+	def _verify_batch(
+		self, batch: Batch | None, name: str = 'batch', necessary: bool = False
+	) -> Batch | None:
 		"""Verify batch is set either in arg or in scene, reterning verified batch.
 
 		Args:
@@ -178,17 +181,26 @@ class BaseObject(EventDispatcher, ABC):
 			name (str, optional):
 				Name of arg to propagate to error.
 				Defaults to 'batch'.
+			necessary (bool, optional):
+				If True, batch is necessary, if False, can return None.
+				Defaults to False.
 
 		Returns:
-			Batch: New batch
+			Batch | None: New batch, or None if not necessary and not found
 		"""
 		if not batch and not self.scene:
-			raise MissingAttr(self, name)
+			if necessary:
+				raise MissingAttr(self, name)
+			return None
 		return batch or self.scene.batch  # type: ignore[union-attr]
 
 	def _verify_group(
-		self, group: Group | None, name: str = 'group', attr_name: str = 'GUI_group'
-	) -> Group:
+		self,
+		group: Group | None,
+		name: str = 'group',
+		attr_name: str = 'UI_group',
+		necessary: bool = False,
+	) -> Group | None:
 		"""Verify group is set either in args or in scene, reterning verified group.
 
 		Args:
@@ -199,13 +211,18 @@ class BaseObject(EventDispatcher, ABC):
 				Defaults to 'group'.
 			attr_name (str, optional):
 				If True, use scene.{attr_name} to get default group.
-				Defaults to 'GUI_group'.
+				Defaults to 'UI_group'.
+			necessary (bool, optional):
+				If True, group is necessary, if False, can return None.
+				Defaults to False.
 
 		Returns:
-			Group: New group
+			Group | None: New group, or None if not necessary and not found
 		"""
 		if not group and not self.scene and not hasattr(self.scene, attr_name):
-			raise MissingAttr(self, name)
+			if necessary:
+				raise MissingAttr(self, name)
+			return None
 		return group or getattr(self.scene, attr_name)
 
 	def _convert_dynamic_pos(self, x: str | float, y: str | float) -> Point2D:

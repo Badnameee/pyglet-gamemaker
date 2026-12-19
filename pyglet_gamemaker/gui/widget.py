@@ -31,6 +31,7 @@ class Widget(BaseObject, ABC):
 		- See `~pgm.types.AnchorXDynamicPresetValues` and `~pgm.types.AnchorYDynamicPresetValues` for all values.
 	- Dynamic - A float representing the ratio of width/height the anchor should be
 		- e.g. **('0.5', '0.5')** is equivalent to a center anchor
+		- Updates when editing dimensions
 
 	Required Methods:
 	- `._calc_anchor()`: Calculate the static anchor with raw_anchor

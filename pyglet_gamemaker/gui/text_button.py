@@ -139,7 +139,7 @@ class TextButton(Widget):
 				Anchor position for the button. See `~pgm.gui.Button` for more info on anchor values.
 				Defaults to (0, 0).
 			text_anchor (Anchor, optional):
-				Anchor position for the text. See `~pgm.gui.Text` for more info on anchor values.
+				Anchor position for the text. See `~pgm.gui.Widget` for more info on anchor values.
 				Defaults to ('center', 'center').
 			font_info (FontInfo, optional):
 				Font name, size, (and optional weight).
