@@ -32,7 +32,8 @@ class Scene(ABC):
 	- `.batch`
 	- `.bg_group` - For backgrounds and stuff in the back
 	- `.main_group` - Main purpose group
-	- `.GUI_group` - For all UI
+	- `.UI_group` - For all UI
+		- `.UI_bg_group`
 		- `.button_group`
 		- `.entry_group`
 		- `.text_group`
@@ -76,8 +77,10 @@ class Scene(ABC):
 	"""Rendering group for everything not UI"""
 	bg_group: Group
 	"""Rendering subgroup for the background"""
-	GUI_group: Group
+	UI_group: Group
 	"""Rendering group for all UI"""
+	UI_bg_group: Group
+	"""Rendering group for background for UI elements"""
 	button_group: Group
 	"""Rendering subgroup for buttons"""
 	text_group: Group
@@ -102,10 +105,11 @@ class Scene(ABC):
 		self.batch = Batch()
 		self.bg_group = Group(0)
 		self.main_group = Group(1)
-		self.GUI_group = Group(2)
-		self.button_group = Group(0, self.GUI_group)
-		self.entry_group = Group(1, self.GUI_group)
-		self.text_group = Group(2, self.GUI_group)
+		self.UI_group = Group(2)
+		self.UI_bg_group = Group(0, self.UI_group)
+		self.button_group = Group(1, self.UI_group)
+		self.entry_group = Group(2, self.UI_group)
+		self.text_group = Group(3, self.UI_group)
 		self.HUD_group = HUDGroup(3)
 
 	def set_window(self, window: Window) -> None:

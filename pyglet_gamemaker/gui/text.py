@@ -89,7 +89,7 @@ class Text(Label, Widget):
 				Group for rendering.
 				Defaults to `scene.text_group` if scene is provided, else None.
 			anchor (Anchor, optional):
-				Anchor position. See `~pgm.gui.Text` for more info on anchor values.
+				Anchor position. See `~pgm.gui.Widget` for more info on anchor values.
 				Defaults to (0, 0).
 			font_info (FontInfo, optional):
 				Font name, size, (and optional weight).
@@ -100,7 +100,7 @@ class Text(Label, Widget):
 		self.font_info = self._process_font_info(font_info)
 
 		# Verify scene attrs
-		self.window = self._verify_window(window, necessary=self._pos_is_dynamic(x, y))  # fmt: skip  #! Technically necessary=True if pos is dynamic
+		self.window = self._verify_window(window)  # fmt: skip
 		x, y = self._verify_pos(x, y)
 		batch = self._verify_batch(batch)
 		group = self._verify_group(group, attr_name='text_group')
@@ -162,7 +162,6 @@ class Text(Label, Widget):
 			self.font_name, self.font_size = self.font_info[:2]  # type: ignore[assignment]
 
 	def _calc_anchor(self) -> None:
-
 		anchor_x: float = self._anchor[0]
 		anchor_y: float = self._anchor[1]
 
