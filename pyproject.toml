@@ -11,7 +11,6 @@ version-file = "_version.py"
 [tool.hatch.build.targets.sdist]
 exclude = [
 	"/.github",
-	"/media",
 	".gitignore",
 	"default.mustache",
 	"google.mustache",
@@ -20,7 +19,8 @@ exclude = [
 ]
 
 [tool.hatch.build.targets.wheel]
-only-packages = true
+packages = ['pyglet_gamemaker']
+exclude = ['pyglet_gamemaker/tests']
 
 [project]
 name = "pyglet-gamemaker"
