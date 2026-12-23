@@ -6,36 +6,34 @@ Use `~pgm.DefaultResources` instead of `~pgm.resources.DefaultResources`.
 from __future__ import annotations
 
 from enum import Enum
-from importlib import resources
 from pathlib import Path
 
 import pyglet
 
 from .sprite.sprite_sheet import SpriteSheet
 
-_package = resources.files('pyglet_gamemaker')
-_media_folder = resources.files('pyglet_gamemaker.media')
+__all__ = ['DefaultResources']
+
+_script_home = str(Path(__file__).resolve().parent)
+
+_media_folder = 'assets' # Required because can be imported from anywhere
 _button_path = 'Default Button.png'
 _circle_button_path = 'Default Circle Button.png'
-
-pyglet.resource.path.append(str(_package))
-pyglet.resource.reindex()  # type: ignore[no-untyped-call]
+_default_resources_loader = pyglet.resource.Loader([_media_folder], _script_home)
 
 
 class DefaultResources(Enum):
 	"""The default resources of the package; are instances of SpriteSheet."""
 
 	button = SpriteSheet(
-		Path(str(_media_folder.joinpath(_button_path)))
-		.relative_to(str(_package))
-		.as_posix(),
+		_button_path,
 		3,
 		1,
+		loader=_default_resources_loader,
 	)
 	circle_button = SpriteSheet(
-		Path(str(_media_folder.joinpath(_circle_button_path)))
-		.relative_to(str(_package))
-		.as_posix(),
+		_circle_button_path,
 		3,
 		1,
+		loader=_default_resources_loader,
 	)
