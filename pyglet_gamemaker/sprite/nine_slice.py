@@ -151,7 +151,7 @@ class NineSliceSprite(Sprite, Widget):
 
 		Args:
 			ID (str):
-				Name/ID of sprite.
+				Name/ID of sprite
 			nine_slice (NineSlice):
 				The nine-sliced image
 			x (float, optional):
