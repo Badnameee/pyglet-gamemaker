@@ -2,7 +2,6 @@ rows: 4
 cols: 4
 row-padding: 0
 col-padding: 0
-top-down: True
 
 delimiter: _
 void: _

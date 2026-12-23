@@ -1,0 +1,11 @@
+rows: 4
+cols: 4
+row-padding: 0
+col-padding: 0
+
+void: _
+
+data:
+  - [3]
+  - [2]
+  - [1]
