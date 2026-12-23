@@ -469,7 +469,6 @@ class Entry(TextEntry, Widget):
 		self.width = int(self.base_width * val)
 		self.height = int(self.base_height * val)
 		self._scale = val
-		#self._calc_anchor()
 
 	def __str__(self) -> str:
 		return f'Entry ({self.ID}): "{self.text}" @ {self.pos} @ {self.scale}x scale | {self.raw_anchor} anchored'

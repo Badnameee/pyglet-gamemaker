@@ -16,7 +16,11 @@ from pyglet_gamemaker.window import Window
 
 
 class TestScene(Scene):
-	WIDGET_POS = {'Test1': ('0.2', '0.1'), 'Test2': ('0.5', '0.5'), 'Test3': ('0.7', '0.7')}
+	WIDGET_POS = {
+		'Test1': ('0.2', '0.1'),
+		'Test2': ('0.5', '0.5'),
+		'Test3': ('0.7', '0.7'),
+	}
 
 	DEFAULT_FONT_INFO = None, 40, None
 

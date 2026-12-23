@@ -550,9 +550,7 @@ class Trigger(BaseObject):
 
 		return False, None
 
-	def _collide_point(
-		self, other: Trigger
-	) -> tuple[bool, Vec2 | None]:
+	def _collide_point(self, other: Trigger) -> tuple[bool, Vec2 | None]:
 		"""Run the SAT algorithm on a polygon and a point. Do not invoke manually.
 
 		Args:

@@ -278,9 +278,7 @@ class YAMLValidator:
 
 					if 'loop' not in self.yaml['anim-data'][alias]:
 						errors.append(MissingConfigKey(('anim-data', alias, 'loop')))
-					elif not isinstance(
-						self.yaml['anim-data'][alias]['loop'], bool
-					):
+					elif not isinstance(self.yaml['anim-data'][alias]['loop'], bool):
 						errors.append(
 							InvalidConfigValueType(
 								('anim-data', 'alias', 'loop'),
@@ -377,7 +375,6 @@ class YAMLValidator:
 									)
 								)
 
-
 	def _validate_spritesheet(self) -> list[Exception]:
 		# Same as Anim validation but remove a few parts
 		# NOTE: Tried to automate this but the validation was too specific
@@ -471,7 +468,6 @@ class YAMLValidator:
 						)
 
 				# Don't need to validate inside because it can be literally anything
-
 
 	def _validate_anim(self) -> list[Exception]:
 		# See `~pgm.sprite.animation.AnimationList` for more on format
@@ -601,9 +597,7 @@ class YAMLValidator:
 
 			if 'fps' not in self.yaml['anim-data']:
 				errors.append(MissingConfigKey(('anim-data', 'fps')))
-			elif not isinstance(
-				self.yaml['anim-data']['fps'], float | int
-			):
+			elif not isinstance(self.yaml['anim-data']['fps'], float | int):
 				errors.append(
 					InvalidConfigValueType(
 						('anim-data', 'fps'),
@@ -620,9 +614,7 @@ class YAMLValidator:
 
 			if 'loop' not in self.yaml['anim-data']:
 				errors.append(MissingConfigKey(('anim-data', 'loop')))
-			elif not isinstance(
-				self.yaml['anim-data']['loop'], bool
-			):
+			elif not isinstance(self.yaml['anim-data']['loop'], bool):
 				errors.append(
 					InvalidConfigValueType(
 						('anim-data', 'loop'),

@@ -60,7 +60,7 @@ class Scene1(Scene):
 		self.sprite3 = NineSliceSprite(
 			'Pre-Scaled',
 			self.nine_slice,
-			self.window.width * 3/4,
+			self.window.width * 3 / 4,
 			self.window.height / 2,
 			batch=self.batch,
 			group=self.bg_group,
@@ -101,20 +101,28 @@ class Scene1(Scene):
 	def on_mouse_motion(self, x, y, dx, dy):
 		# Allow for width setting on all 4 quadrants
 		# 	Comprehension flips anchor value if on opposite side
-		self.sprite2.width = abs(x - self.sprite2.x) + (self.sprite2.anchor_x if x > self.sprite2.x else self.sprite2.width - self.sprite2.anchor_x)
-		self.sprite2.height = abs(y - self.sprite2.y) + (self.sprite2.anchor_y if y > self.sprite2.y else self.sprite2.height - self.sprite2.anchor_y)
-		
+		self.sprite2.width = abs(x - self.sprite2.x) + (
+			self.sprite2.anchor_x
+			if x > self.sprite2.x
+			else self.sprite2.width - self.sprite2.anchor_x
+		)
+		self.sprite2.height = abs(y - self.sprite2.y) + (
+			self.sprite2.anchor_y
+			if y > self.sprite2.y
+			else self.sprite2.height - self.sprite2.anchor_y
+		)
+
 		# For funsies
 		if self.redify:
 			red_amount = int(255 * (self.sprite2.scale_x + self.sprite2.scale_y) / 12)
 			self.sprite2.color = 255, 255 - red_amount, 255 - red_amount
-		
+
 		print(
 			f'New Scale: {self.sprite2.scale} | {self.sprite2.scale_x:.3f}, {self.sprite2.scale_y:.3f}'
 		)
 
 	def enable(self):
-		pyglet.clock.schedule_interval(self.update, 1/60)
+		pyglet.clock.schedule_interval(self.update, 1 / 60)
 		if self.draggable:
 			self.window.push_handlers(self.on_mouse_motion)
 
