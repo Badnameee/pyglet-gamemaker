@@ -186,7 +186,7 @@ class SpriteSheet:
 			)
 
 		# Add all to lookup table
-		self.lookup = {name: i for i, name in enumerate(args)}
+		self.lookup = {str(name): i for i, name in enumerate(args)}
 
 	def _name_from_yaml(self) -> None:
 		if not self.has_yaml or self.yaml is None:
