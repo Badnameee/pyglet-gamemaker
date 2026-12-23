@@ -272,6 +272,19 @@ class YAMLValidator:
 							)
 						)
 
+					if 'loop' not in self.yaml['anim-data'][alias]:
+						errors.append(MissingConfigKey(('anim-data', alias, 'loop')))
+					elif not isinstance(
+						self.yaml['anim-data'][alias]['loop'], bool
+					):
+						errors.append(
+							InvalidConfigValueType(
+								('anim-data', 'alias', 'loop'),
+								bool,
+								type(self.yaml['anim-data'][alias]['loop']),
+							)
+						)
+
 	def _validate_animlist_data(
 		self, conditions: dict[str, bool], errors: list[Exception]
 	) -> None:
@@ -578,7 +591,7 @@ class YAMLValidator:
 				InvalidConfigValueType('anim-data', dict, type(self.yaml['anim-data']))
 			)
 
-		# anim-data -> {str}: {dict}
+		# anim-data -> {str}: { fps: {int > 0}, loop: {bool} }
 		else:
 			conditions['anim-data'] = True
 
@@ -598,6 +611,19 @@ class YAMLValidator:
 				errors.append(
 					InvalidConfigValue(
 						'col-padding', '{value} >= 0', self.yaml['col-padding']
+					)
+				)
+
+			if 'loop' not in self.yaml['anim-data']:
+				errors.append(MissingConfigKey(('anim-data', 'loop')))
+			elif not isinstance(
+				self.yaml['anim-data']['loop'], bool
+			):
+				errors.append(
+					InvalidConfigValueType(
+						('anim-data', 'loop'),
+						bool,
+						type(self.yaml['anim-data']['loop']),
 					)
 				)
 
