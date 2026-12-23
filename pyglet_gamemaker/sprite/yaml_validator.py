@@ -54,6 +54,10 @@ class YAMLValidator:
 				Path to the .yaml file
 			validation_mode (YAMLValidationMode):
 				The mode of validation. See `~pgm.types.YAMLValidationMode` for all supported modes.
+			loader (Loader, optional):
+				Custom loader for pyglet resource loading.
+				See https://pyglet.readthedocs.io/en/latest/programming_guide/resources.html#multiple-loaders for more information.
+				Defaults to pyglet's default resource loader @ `~pyglet.resources._default_loader`.
 		"""
 		self.file_path, self.validation_mode = Path(file_path), validation_mode
 		self._loader = loader or pyglet.resource._default_loader

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.append(os.getcwd())
 
@@ -11,10 +11,10 @@ from pyglet.gl import *
 from pyglet.graphics import Batch
 from pyglet.image.animation import Animation as PygletAnimation
 from pyglet.image.animation import AnimationFrame as PygletAnimationFrame
-from pyglet.sprite import Sprite
 from pyglet.window import Window
 
 from pyglet_gamemaker.sprite.animation import Animation, AnimationList
+from pyglet_gamemaker.sprite.sprite import Sprite
 from pyglet_gamemaker.sprite.sprite_sheet import SpriteSheet
 
 #######################
@@ -66,10 +66,7 @@ sprite2 = Sprite(anim2, 0, 0, batch=batch)
 sprite2.scale = 10
 
 # AnimationList
-anim3 = AnimationList(
-	'AnimationList.png',
-	loader=test_media_loader
-)
+anim3 = AnimationList('AnimationList.png', loader=test_media_loader)
 sprite_3s = []
 x = sprite2.width
 for anim in anim3.animations.values():

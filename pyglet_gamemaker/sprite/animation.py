@@ -80,11 +80,12 @@ class AnimationFrame(_AnimationFrame):
 class Animation(_Animation):
 	"""Stores an single Animation from frames.
 
-	Animation must be passed into `~pyglet.sprite.Sprite` to be used.
+	Animation must be passed into `~pgm.sprite.Sprite` to be used.
 
 	Can be initialized from:
-	- Raw frames `.__init__()`
-	- A file path and extra arguments `.from_file()`
+	- Raw frames - `.__init__()`
+	- A file path and extra arguments - `.from_file()`
+	- A file path and a yaml config file - `.from_file_yaml()`
 
 	Each frame is an instance of `~pgm.sprite.animation.AnimationFrame` with:
 	- an image
@@ -92,6 +93,40 @@ class Animation(_Animation):
 	- an optional frame number for sorting
 
 	Setting a duration to `None` will prevent the animation from passing that frame.
+
+	All config settings:
+	- `rows:` - Number of sprite rows in spritesheet
+	- `cols:` - Number of sprite columns in spritesheet
+	- `row-padding:` - Pixels of padding between sprite rows
+	- `col-padding:` - Pixels of padding between sprite columns
+
+	- `void:` - The character denoting no sprite.
+
+	- `anim-data:` - A dictionary containing animation data
+		- `fps:` - Frames per second of the animation
+		- `loop:` - If True, loop the animation
+
+	- `data:` - A 2d list containing the data for each row
+		- `- [1, 2, ...]` - Each row contains a list in the format {frame-num} or {void}
+
+	An example .yaml file (can be found in `test/media/` folder in github repository)
+	```
+	rows: 3
+	cols: 2
+	row-padding: 0
+	col-padding: 0
+
+	void: _
+
+	anim-data:
+	  fps: 12
+	  loop: True
+
+	data:
+	  - [1, 2]
+	  - [3, 4]
+	  - [5, 6]
+	```
 	"""
 
 	sprite_sheet: SpriteSheet | None = None
@@ -125,11 +160,11 @@ class Animation(_Animation):
 		atlas: bool = True,
 		loader: Loader | None = None,
 	) -> Self:
-		"""Create an Animation from a file path.
+		"""Create an Animation from a spritesheet.
 
 		Args:
 			file_path (str):
-				The path to the sprite sheet
+				The path to the spritesheet
 			rows (int):
 				The number of rows for sprites
 			cols (int):
@@ -152,6 +187,10 @@ class Animation(_Animation):
 				If True, spritesheet is stored in a global atlas.
 				See `~pgm.sprite.SpriteSheet` for more info.
 				Defaults to True.
+			loader (Loader, optional):
+				Custom loader for pyglet resource loading.
+				See https://pyglet.readthedocs.io/en/latest/programming_guide/resources.html#multiple-loaders for more information.
+				Defaults to pyglet's default resource loader @ `~pyglet.resources._default_loader`.
 		"""
 		sprite_sheet = SpriteSheet(
 			file_path, rows, cols, row_padding, col_padding, top_down, atlas, loader
@@ -175,6 +214,24 @@ class Animation(_Animation):
 		atlas: bool = True,
 		loader: Loader | None = None,
 	) -> Self:
+		"""Create an animation from a spritesheet and yaml config.
+
+		Args:
+			file_path (str):
+				The path to the spritesheet
+			yaml_path (Path | str, optional):
+				The path to the .yaml file.
+				Defaults to file_path with `.yaml` suffix.
+			atlas (bool, optional):
+				If True, add spritesheet to atlas for more efficient rendering but less fine control.
+				Ex. Cannot set texture parameters without setting for entire atlas.
+				If False, create separate texture. Slower but allows for more customization.
+				Defaults to True.
+			loader (Loader, optional):
+				Custom loader for pyglet resource loading.
+				See https://pyglet.readthedocs.io/en/latest/programming_guide/resources.html#multiple-loaders for more information.
+				Defaults to pyglet's default resource loader @ `~pyglet.resources._default_loader`.
+		"""
 		if yaml_path is None:
 			yaml_path = Path(file_path).with_suffix('.yaml')
 
@@ -221,9 +278,8 @@ class AnimationList:
 	All config settings:
 	- `rows:` - Number of sprite rows in spritesheet
 	- `cols:` - Number of sprite columns in spritesheet
-	- `row-padding:` - Pixels of padding between sprite rows (not including origin side, ex. top-down means not including top-most side)
-	- `col-padding:` - Pixels of padding between sprite columns (not including left-most side)
-	- `top-down:` - If True, parse spritesheet from top-to-bottom. If False, parse from bottom-to-top.
+	- `row-padding:` - Pixels of padding between sprite rows
+	- `col-padding:` - Pixels of padding between sprite columns
 
 	- `delimiter`: - The character that goes between animation name-alias and frame number
 	- `void:` - The character denoting no sprite. Can be the same as delimiter.
@@ -243,7 +299,6 @@ class AnimationList:
 	cols: 4
 	row-padding: 0
 	col-padding: 0
-	top-down: True
 
 	delimiter: _
 	void: _
@@ -282,16 +337,19 @@ class AnimationList:
 
 		Args:
 			file_path (Path | str):
-				The path to the spritesheet. Must be relative to `~pyglet.resource.path` or be absolute.
+				The path to the spritesheet.
 			yaml_path (Path | str, optional):
-				The path to the .yaml file. Exists because of possible desync if `~pyglet.resource.path` does not match cwd.
-				Must be relative to cwd or be absolute.
-				Defaults to None.
+				The path to the .yaml file.
+				Defaults to file_path with `.yaml` suffix.
 			atlas (bool, optional):
 				If True, add spritesheet to atlas for more efficient rendering but less fine control.
 				Ex. Cannot set texture parameters without setting for entire atlas.
 				If False, create separate texture. Slower but allows for more customization.
 				Defaults to True.
+			loader (Loader, optional):
+				Custom loader for pyglet resource loading.
+				See https://pyglet.readthedocs.io/en/latest/programming_guide/resources.html#multiple-loaders for more information.
+				Defaults to pyglet's default resource loader @ `~pyglet.resources._default_loader`.
 		"""
 		if yaml_path is None:
 			yaml_path = Path(file_path).with_suffix('.yaml')

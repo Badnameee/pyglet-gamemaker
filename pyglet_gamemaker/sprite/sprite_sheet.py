@@ -96,6 +96,10 @@ class SpriteSheet:
 				Ex. Cannot set texture parameters without setting for entire atlas.
 				If False, create separate texture. Slower but allows for more customization.
 				Defaults to True.
+			loader (Loader, optional):
+				Custom loader for pyglet resource loading.
+				See https://pyglet.readthedocs.io/en/latest/programming_guide/resources.html#multiple-loaders for more information.
+				Defaults to pyglet's default resource loader @ `~pyglet.resources._default_loader`.
 			_yaml (YAMLDict, optional):
 				The parsed yaml data, if loading with yaml.
 				Defaults to None.
@@ -143,6 +147,10 @@ class SpriteSheet:
 				Ex. Cannot set texture parameters without setting for entire atlas.
 				If False, create separate texture. Slower but allows for more customization.
 				Defaults to True.
+			loader (Loader, optional):
+				Custom loader for pyglet resource loading.
+				See https://pyglet.readthedocs.io/en/latest/programming_guide/resources.html#multiple-loaders for more information.
+				Defaults to pyglet's default resource loader @ `~pyglet.resources._default_loader`.
 		"""
 		file_path = Path(file_path)
 		if yaml_path is None:
