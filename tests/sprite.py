@@ -57,20 +57,20 @@ glClearColor(0, 1, 0, 1)
 anim_sheet = SpriteSheet('SpriteSheet.png', 3, 1, loader=test_media_loader)
 frames = [PygletAnimationFrame(frame, 1 / 3) for frame in anim_sheet.image_grid]
 anim = PygletAnimation(frames)
-sprite = Sprite(anim, 0, 480, batch=batch)
+sprite = Sprite('button', anim, 0, 480, batch=batch)
 sprite.scale = 10
 
 # Animation.from_file
 anim2 = Animation.from_file_yaml('Animation.png', loader=test_media_loader)
-sprite2 = Sprite(anim2, 0, 0, batch=batch)
+sprite2 = Sprite('llama', anim2, 0, 0, batch=batch)
 sprite2.scale = 10
 
 # AnimationList
 anim3 = AnimationList('AnimationList.png', loader=test_media_loader)
 sprite_3s = []
 x = sprite2.width
-for anim in anim3.animations.values():
-	sprite_3s.append(Sprite(anim, x, 100, batch=batch))
+for name, anim in anim3.animations.items():
+	sprite_3s.append(Sprite(name, anim, x, 100, batch=batch))
 	sprite_3s[-1].scale = 10
 	x += sprite_3s[-1].width
 
