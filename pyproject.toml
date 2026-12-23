@@ -57,6 +57,7 @@ strict = true
 exclude = [
 	"tests/.*",
 ]
+warn_unused_ignores = true
 
 [tool.ruff]
 exclude = [
