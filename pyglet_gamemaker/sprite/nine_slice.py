@@ -325,6 +325,9 @@ class NineSliceSprite(Sprite, Widget):
 	def _set_translate(self) -> None:
 		self._vertex_list.translate[:] = (self._pos[0], self._pos[1], self._z) * 16  # type: ignore[union-attr]
 
+	def _set_scale(self) -> None:
+		self._vertex_list.position[:] = self._get_vertices()  # type: ignore[union-attr]
+
 	def _calc_anchor(self) -> None:
 		anchor_x = self._anchor[0]
 		anchor_y = self._anchor[1]
@@ -480,7 +483,7 @@ class NineSliceSprite(Sprite, Widget):
 	@scale_x.setter
 	def scale_x(self, scale_x: float) -> None:
 		self.width = self._texture.width * scale_x
-		self._vertex_list.position[:] = self._get_vertices()  # type: ignore[union-attr]
+		self._set_scale()
 
 	@property
 	def scale_y(self) -> float:
@@ -493,7 +496,7 @@ class NineSliceSprite(Sprite, Widget):
 	@scale_y.setter
 	def scale_y(self, scale_y: float) -> None:
 		self.height = self._texture.height * scale_y
-		self._vertex_list.position[:] = self._get_vertices()  # type: ignore[union-attr]
+		self._set_scale()
 
 	@property
 	def scale(self) -> float:
@@ -503,6 +506,7 @@ class NineSliceSprite(Sprite, Widget):
 	@scale.setter
 	def scale(self, val: float) -> None:
 		self._scale = val
+		self._set_scale()
 
 	@property
 	def width(self) -> float:
@@ -555,10 +559,6 @@ class NineSliceSprite(Sprite, Widget):
 				/ ((self._texture.height - self.nine_slice.top_margin - self.nine_slice.bottom_margin) * self._scale)
 			)  # fmt: skip
 		self._calc_anchor()
-
-	######################################################
-	# Copied From Pyglet.sprite.Sprite for Compatibility #
-	######################################################
 
 	@property
 	def rotation(self) -> float:  # noqa: D102

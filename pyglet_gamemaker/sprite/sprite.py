@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
-from pyglet.gl import GL_ONE_MINUS_SRC_ALPHA, GL_SRC_ALPHA
+from pyglet.gl import GL_ONE_MINUS_SRC_ALPHA, GL_SRC_ALPHA, GL_TRIANGLES
 from pyglet.sprite import Sprite as PySprite
 
 from pyglet_gamemaker.gui.widget import Widget
@@ -122,6 +122,21 @@ class Sprite(PySprite, Widget):
 		self._pos = self._x, self._y
 		self.anchor = anchor
 
+	def _create_vertex_list(self) -> None:
+		self._vertex_list = self.program.vertex_list_indexed(
+			4,
+			GL_TRIANGLES,
+			[0, 1, 2, 0, 2, 3],
+			self._batch,  # type: ignore[arg-type]
+			self._group,
+			position=('f', self._get_vertices()),
+			colors=('Bn', self._rgba * 4),
+			translate=('f', (self._pos[0], self._pos[1], self._z) * 4),
+			scale=('f', (1, 1) * 4),
+			rotation=('f', (self._rotation,) * 4),
+			tex_coords=('f', self._texture.tex_coords),
+		)
+
 	def _get_vertices(self) -> tuple[int | float, ...]:
 		if not self._visible:
 			return 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
@@ -129,17 +144,32 @@ class Sprite(PySprite, Widget):
 		img = self._texture
 		x1 = -self._anchor[0]
 		y1 = -self._anchor[1]
-		x2 = x1 + img.width
-		y2 = y1 + img.height
+		x2 = x1 + (img.width * self.scale * self.scale_x)
+		y2 = y1 + (img.height * self.scale * self.scale_y)
 
 		if not self._subpixel:
-			return (int(x1), int(y1), 0, int(x2), int(y1), 0,
-					int(x2), int(y2), 0, int(x1), int(y2), 0)
+			return (
+				int(x1),
+				int(y1),
+				0,
+				int(x2),
+				int(y1),
+				0,
+				int(x2),
+				int(y2),
+				0,
+				int(x1),
+				int(y2),
+				0,
+			)
 
 		return x1, y1, 0, x2, y1, 0, x2, y2, 0, x1, y2, 0
 
 	def _set_translate(self) -> None:
 		self._vertex_list.translate[:] = (self._pos[0], self._pos[1], self._z) * 4  # type: ignore[union-attr]
+
+	def _set_scale(self) -> None:
+		self._vertex_list.position[:] = self._get_vertices()  # type: ignore[union-attr]
 
 	def _calc_anchor(self) -> None:
 		anchor_x = self._anchor[0]
@@ -284,3 +314,39 @@ class Sprite(PySprite, Widget):
 	def anchor(self, val: Anchor) -> None:
 		self.raw_anchor = val
 		self._calc_anchor()
+
+	@property
+	def scale_x(self) -> float:
+		"""Scale factor on x-axis.
+
+		Guarantees entire width is multiplied by scale_x, even though edges not scaled.
+		"""
+		return self.width / self._texture.width / self.scale
+
+	@scale_x.setter
+	def scale_x(self, scale_x: float) -> None:
+		self.width = self._texture.width * scale_x
+		self._set_scale()
+
+	@property
+	def scale_y(self) -> float:
+		"""Scale factor on y-axis.
+
+		Guarantees entire height is multiplied by scale_y, even though edges not scaled.
+		"""
+		return self.height / self._texture.height / self.scale
+
+	@scale_y.setter
+	def scale_y(self, scale_y: float) -> None:
+		self.height = self._texture.height * scale_y
+		self._set_scale()
+
+	@property
+	def scale(self) -> float:
+		"""Base scale factor, multiplicative with scale_x and scale_y."""
+		return self._scale
+
+	@scale.setter
+	def scale(self, val: float) -> None:
+		self._scale = val
+		self._set_scale()
