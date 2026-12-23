@@ -201,7 +201,7 @@ class SpriteSheet:
 				# Void, not a sprite
 				if id == self.yaml['void']:
 					continue
-				self.lookup[id] = row_num * self.cols + col_num
+				self.lookup[str(id)] = row_num * self.cols + col_num
 
 	def __getitem__(
 		self,

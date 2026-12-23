@@ -1,0 +1,16 @@
+rows: 3
+cols: 2
+row-padding: 0
+col-padding: 0
+
+delimiter: _
+void: _
+
+anim-data:
+  fps: 12
+  loop: True
+
+data:
+  - [1, 2]
+  - [3, 4]
+  - [5, 6]

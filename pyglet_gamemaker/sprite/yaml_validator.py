@@ -60,6 +60,8 @@ class YAMLValidator:
 
 		match validation_mode:
 			case 'AnimList':
+				self.validation_func = self._validate_animlist
+			case 'Anim':
 				self.validation_func = self._validate_anim
 			case 'Spritesheet':
 				self.validation_func = self._validate_spritesheet
@@ -84,7 +86,7 @@ class YAMLValidator:
 
 		return self.validation_func()
 
-	def _validate_anim(self) -> list[Exception]:
+	def _validate_animlist(self) -> list[Exception]:
 		# See `~pgm.sprite.animation.AnimationList` for more on format
 		# NOTE: Tried to automate this but the validation was too specific
 
@@ -103,19 +105,19 @@ class YAMLValidator:
 			'anim-data': False,
 		}
 
-		self._validate_anim_row_col(conditions, errors)
+		self._validate_animlist_row_col(conditions, errors)
 
-		self._validate_anim_padding(conditions, errors)
+		self._validate_animlist_padding(conditions, errors)
 
-		self._validate_anim_misc_settings(conditions, errors)
+		self._validate_animlist_misc_settings(conditions, errors)
 
-		self._validate_anim_anim_data(conditions, errors)
+		self._validate_animlist_anim_data(conditions, errors)
 
-		self._validate_anim_data(conditions, errors)
+		self._validate_animlist_data(conditions, errors)
 
 		return errors
 
-	def _validate_anim_row_col(
+	def _validate_animlist_row_col(
 		self, conditions: dict[str, bool], errors: list[Exception]
 	) -> None:
 		if not self.yaml:
@@ -141,7 +143,7 @@ class YAMLValidator:
 		else:
 			conditions['cols'] = True
 
-	def _validate_anim_padding(
+	def _validate_animlist_padding(
 		self, conditions: dict[str, bool], errors: list[Exception]
 	) -> None:
 		if not self.yaml:
@@ -179,7 +181,7 @@ class YAMLValidator:
 				)
 			)
 
-	def _validate_anim_misc_settings(
+	def _validate_animlist_misc_settings(
 		self, conditions: dict[str, bool], errors: list[Exception]
 	) -> None:
 		if not self.yaml:
@@ -211,7 +213,7 @@ class YAMLValidator:
 		else:
 			conditions['void'] = True
 
-	def _validate_anim_anim_data(
+	def _validate_animlist_anim_data(
 		self, conditions: dict[str, bool], errors: list[Exception]
 	) -> None:
 		if not self.yaml:
@@ -238,7 +240,7 @@ class YAMLValidator:
 						InvalidConfigValueType(('anim-data', alias), dict, type(data))
 					)
 
-				# void -> alias: { name: {str}, fps: {float > 0}, loop: {bool} }
+				# anim-data -> alias: { name: {str}, fps: {float > 0}, loop: {bool} }
 				else:
 					if 'name' not in self.yaml['anim-data'][alias]:
 						errors.append(MissingConfigKey(('anim-data', alias, 'name')))
@@ -270,7 +272,7 @@ class YAMLValidator:
 							)
 						)
 
-	def _validate_anim_data(
+	def _validate_animlist_data(
 		self, conditions: dict[str, bool], errors: list[Exception]
 	) -> None:
 		if not self.yaml:
@@ -315,7 +317,7 @@ class YAMLValidator:
 					# 	list[
 					# 		{
 					# 			{alias}{delimiter}{int > 0} | {void}
-					# 		} * cols
+					# 		} * {cols}
 					# ]
 					# ]
 					for col_num, id in enumerate(row):
@@ -357,6 +359,7 @@ class YAMLValidator:
 										id,
 									)
 								)
+
 
 	def _validate_spritesheet(self) -> list[Exception]:
 		# Same as Anim validation but remove a few parts
@@ -450,27 +453,217 @@ class YAMLValidator:
 							)
 						)
 
-					# data -> list[ list[ {{int > 0} | {void}} * cols ] ]
-					for col_num, id in enumerate(row):
+				# Don't need to validate inside because it can be literally anything
+
+
+	def _validate_anim(self) -> list[Exception]:
+		# See `~pgm.sprite.animation.AnimationList` for more on format
+		# NOTE: Tried to automate this but the validation was too specific
+
+		if not self.yaml:
+			raise EmptyConfigFile(self.file_path)
+
+		errors: list[Exception] = []
+
+		# Conditions of .yaml file that affect future validation
+		# 	Mitigates cascading errors
+		conditions = {
+			'rows': False,
+			'cols': False,
+			'void': False,
+			'anim-data': False,
+		}
+
+		self._validate_anim_row_col(conditions, errors)
+
+		self._validate_anim_padding(conditions, errors)
+
+		self._validate_anim_misc_settings(conditions, errors)
+
+		self._validate_anim_anim_data(conditions, errors)
+
+		self._validate_anim_data(conditions, errors)
+
+		return errors
+
+	def _validate_anim_row_col(
+		self, conditions: dict[str, bool], errors: list[Exception]
+	) -> None:
+		if not self.yaml:
+			return
+
+		# rows: {int > 0}
+		if 'rows' not in self.yaml:
+			errors.append(MissingConfigKey('rows'))
+		elif not isinstance(self.yaml['rows'], int):
+			errors.append(InvalidConfigValueType('rows', int, type(self.yaml['rows'])))
+		elif self.yaml['rows'] <= 0:
+			errors.append(InvalidConfigValue('rows', '{value} > 0', self.yaml['rows']))
+		else:
+			conditions['rows'] = True
+
+		# cols: {int > 0}
+		if 'cols' not in self.yaml:
+			errors.append(MissingConfigKey('cols'))
+		elif not isinstance(self.yaml['cols'], int):
+			errors.append(InvalidConfigValueType('cols', int, type(self.yaml['cols'])))
+		elif self.yaml['cols'] <= 0:
+			errors.append(InvalidConfigValue('cols', '{value} > 0', self.yaml['cols']))
+		else:
+			conditions['cols'] = True
+
+	def _validate_anim_padding(
+		self, conditions: dict[str, bool], errors: list[Exception]
+	) -> None:
+		if not self.yaml:
+			return
+
+		# row-padding: {int >= 0}
+		if 'row-padding' not in self.yaml:
+			errors.append(MissingConfigKey('row-padding'))
+		elif not isinstance(self.yaml['row-padding'], int):
+			errors.append(
+				InvalidConfigValueType(
+					'row-padding', int, type(self.yaml['row-padding'])
+				)
+			)
+		elif self.yaml['row-padding'] < 0:
+			errors.append(
+				InvalidConfigValue(
+					'row-padding', '{value} >= 0', self.yaml['row-padding']
+				)
+			)
+
+		# col-padding: {int >= 0}
+		if 'col-padding' not in self.yaml:
+			errors.append(MissingConfigKey('col-padding'))
+		elif not isinstance(self.yaml['col-padding'], int):
+			errors.append(
+				InvalidConfigValueType(
+					'col-padding', int, type(self.yaml['col-padding'])
+				)
+			)
+		elif self.yaml['col-padding'] < 0:
+			errors.append(
+				InvalidConfigValue(
+					'col-padding', '{value} >= 0', self.yaml['col-padding']
+				)
+			)
+
+	def _validate_anim_misc_settings(
+		self, conditions: dict[str, bool], errors: list[Exception]
+	) -> None:
+		if not self.yaml:
+			return
+
+		# void: {str}
+		if 'void' not in self.yaml:
+			errors.append(MissingConfigKey('void'))
+		elif not isinstance(self.yaml['void'], str):
+			errors.append(InvalidConfigValueType('void', str, type(self.yaml['void'])))
+		else:
+			conditions['void'] = True
+
+	def _validate_anim_anim_data(
+		self, conditions: dict[str, bool], errors: list[Exception]
+	) -> None:
+		if not self.yaml:
+			return
+
+		# anim-data: {dict}
+		if 'anim-data' not in self.yaml:
+			errors.append(MissingConfigKey('anim-data'))
+		elif not isinstance(self.yaml['anim-data'], dict):
+			errors.append(
+				InvalidConfigValueType('anim-data', dict, type(self.yaml['anim-data']))
+			)
+
+		# anim-data -> {str}: {dict}
+		else:
+			conditions['anim-data'] = True
+
+			if 'fps' not in self.yaml['anim-data']:
+				errors.append(MissingConfigKey(('anim-data', 'fps')))
+			elif not isinstance(
+				self.yaml['anim-data']['fps'], float | int
+			):
+				errors.append(
+					InvalidConfigValueType(
+						('anim-data', 'fps'),
+						(float, int),
+						type(self.yaml['anim-data']['fps']),
+					)
+				)
+			elif self.yaml['anim-data']['fps'] <= 0:
+				errors.append(
+					InvalidConfigValue(
+						'col-padding', '{value} >= 0', self.yaml['col-padding']
+					)
+				)
+
+	def _validate_anim_data(
+		self, conditions: dict[str, bool], errors: list[Exception]
+	) -> None:
+		if not self.yaml:
+			return
+
+		# data: {list}
+		if 'data' not in self.yaml:
+			errors.append(MissingConfigKey('data'))
+		elif not isinstance(self.yaml['data'], list):
+			errors.append(InvalidConfigValueType('data', list, type(self.yaml['data'])))
+
+		# data -> list[ {list} * {rows} ]
+		else:
+			if conditions['rows'] and len(self.yaml['data']) != self.yaml['rows']:
+				errors.append(
+					InvalidConfigValue(
+						'data', f'len() == {self.yaml["rows"]}', len(self.yaml['data'])
+					)
+				)
+
+			for row_num, row in enumerate(self.yaml['data']):
+				# Get row number error message
+				row_num_error = f'{{Row #{row_num + 1}}}'
+
+				if not isinstance(row, list):
+					errors.append(
+						InvalidConfigValueType(('data', row_num_error), list, type(row))
+					)
+
+				# data -> list[ list[ ... * {cols} ] ]
+				else:
+					if conditions['cols'] and len(row) != self.yaml['cols']:
+						errors.append(
+							InvalidConfigValue(
+								('data', row_num_error),
+								f'len() == {self.yaml["cols"]}',
+								len(self.yaml['data']),
+							)
+						)
+
+					# data -> list[ list[ {{int > 0} | {void}} * {cols} ] ]
+					for col_num, frame_num in enumerate(row):
 						# Get column number error message
 						col_num_error = f'{{Col #{col_num + 1}}}'
 
-						if conditions['void'] and id == self.yaml['void']:
+						if conditions['void'] and frame_num == self.yaml['void']:
 							continue
 
-						if not isinstance(id, int):
+						if not isinstance(frame_num, int):
 							errors.append(
 								InvalidConfigValueType(
 									('data', row_num_error, col_num_error),
-									int,
-									type(id),
+									str,
+									type(frame_num),
 								)
 							)
-						elif id <= 0:
-							errors.append(
-								InvalidConfigValue(
-									('data', row_num_error, col_num_error),
-									f'{{int > 0}} | {self.yaml["void"]}',
-									id,
+						else:
+							if frame_num <= 0:
+								errors.append(
+									InvalidConfigValue(
+										('data', row_num_error, col_num_error),
+										f'{{int > 0}} | {self.yaml["void"]}',
+										frame_num,
+									)
 								)
-							)

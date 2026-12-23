@@ -95,7 +95,7 @@ class Animation(_Animation):
 	"""
 
 	sprite_sheet: SpriteSheet | None = None
-	"""The spritesheet"""
+	"""The spritesheet, if loaded from file"""
 
 	def __init__(self, frames: list[AnimationFrame], loop: bool = False) -> None:
 		"""Create an animation from animation frames.
@@ -156,6 +156,7 @@ class Animation(_Animation):
 		sprite_sheet = SpriteSheet(
 			file_path, rows, cols, row_padding, col_padding, top_down, atlas, loader
 		)
+		sprite_sheet.lookup.clear()  # Lookup contains garbage data
 
 		# Copied from pyglet.image.animation.Animation.from_image_sequence as cls() call errors
 		frames = [
@@ -163,6 +164,49 @@ class Animation(_Animation):
 		]
 
 		self = cls(frames, loop)
+		self.sprite_sheet = sprite_sheet
+		return self
+
+	@classmethod
+	def from_file_yaml(
+		cls,
+		file_path: str,
+		yaml_path: Path | str | None = None,
+		atlas: bool = True,
+		loader: Loader | None = None,
+	) -> Self:
+		if yaml_path is None:
+			yaml_path = Path(file_path).with_suffix('.yaml')
+
+		sprite_sheet = SpriteSheet.from_yaml(
+			file_path,
+			yaml_path,
+			'Anim',
+			atlas,
+			loader,
+		)
+
+		# Parse .yaml frames
+		frames = []
+		for row in sprite_sheet.yaml['data']:
+			for frame_num in row:
+				# Void, no frame
+				if frame_num == sprite_sheet.yaml['void']:
+					continue
+
+				frames.append(
+					AnimationFrame(
+						sprite_sheet[str(frame_num)],
+						1 / sprite_sheet.yaml['anim-data']['fps'],
+						int(frame_num),
+					)
+				)
+
+		# Sort possible unsorted .yaml frames
+		frames.sort()
+
+		# Create object
+		self = cls(frames, sprite_sheet.yaml['anim-data']['loop'])
 		self.sprite_sheet = sprite_sheet
 		return self
 
