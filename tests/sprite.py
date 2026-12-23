@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import sys
 
 sys.path.append(os.getcwd())
@@ -20,7 +21,20 @@ from pyglet_gamemaker.sprite.sprite_sheet import SpriteSheet
 # Testing SpriteSheet #
 #######################
 
-sheet = SpriteSheet('media/Button SpriteSheet.png', 3, 1, top_down=False)
+_script_home = Path(__file__).resolve().parent
+_test_media_path = 'assets'
+test_media_loader = pyglet.resource.Loader([_test_media_path], _script_home)
+
+sheet = SpriteSheet('Button SpriteSheet.png', 3, 1, top_down=False, loader=test_media_loader)
+print(f'Lookup before naming: {sheet.lookup}')
+sheet.name('Unpressed', 'Hover', 'Pressed')
+print(f'Lookup after naming: {sheet.lookup}')
+print(f'Single item: {sheet.item_dim}')
+print(f'Cols: {sheet.cols}, Rows: {sheet.rows}')
+print(f'Total Dim: {sheet.img.width}, {sheet.img.height}')
+print()
+
+sheet = SpriteSheet.from_yaml('Button SpriteSheet.png', loader=test_media_loader)
 print(f'Lookup before naming: {sheet.lookup}')
 sheet.name('Unpressed', 'Hover', 'Pressed')
 print(f'Lookup after naming: {sheet.lookup}')
@@ -37,19 +51,19 @@ window = Window()
 batch = Batch()
 glClearColor(0, 1, 0, 1)
 
-anim_sheet = SpriteSheet('media/SpriteSheet.png', 3, 2)
+anim_sheet = SpriteSheet('SpriteSheet.png', 3, 2, loader=test_media_loader)
 frames = [PygletAnimationFrame(frame, 1 / 12) for frame in anim_sheet.image_grid]
 anim = PygletAnimation(frames)
 sprite = Sprite(anim, batch=batch)
 sprite.scale = 10
 
-anim2 = Animation.from_file('media/Button SpriteSheet.png', 3, 1, 1 / 3, loop=True)
+anim2 = Animation.from_file('Button SpriteSheet.png', 3, 1, 1 / 3, loop=True, loader=test_media_loader)
 sprite2 = Sprite(anim2, 0, sprite.height, batch=batch)
 sprite2.scale = 10
 
 anim3 = AnimationList(
-	'media/AnimationList.png',
-	'tests/media/AnimationList.yaml',
+	'AnimationList.png',
+	loader=test_media_loader
 )
 sprite_3s = []
 x = sprite.width

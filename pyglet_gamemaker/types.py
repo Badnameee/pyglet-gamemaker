@@ -71,9 +71,9 @@ AnchorX = AnchorXDynamicPresetType | str | float
 AnchorY = AnchorYDynamicPresetType | str | float
 Anchor = tuple[AnchorX, AnchorY]
 EventHandler = Callable[..., Any]
-YAMLDict = dict[Any, Any] | None
+YAMLDict = dict[Any, Any]
 YAMLIterable = dict[Any, Any] | list[Any]
-YAMLValidationMode = Literal['Anim']
+YAMLValidationMode = Literal['Spritesheet', 'AnimList']
 FLOAT_REGEX = r'[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?'
 Color = tuple[int, int, int] | tuple[int, int, int, int]
 

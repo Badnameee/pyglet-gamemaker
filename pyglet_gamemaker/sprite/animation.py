@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 
 from pyglet.image.animation import Animation as _Animation
 from pyglet.image.animation import AnimationFrame as _AnimationFrame
+from pyglet.resource import Loader
 
 from .sprite_sheet import SpriteSheet
 
@@ -69,7 +70,7 @@ class AnimationFrame(_AnimationFrame):
 			and self.frame_num > other.frame_num
 		)
 
-	def __str__(self) -> str:
+	def __repr__(self) -> str:
 		"""Show variables in frame."""
 		if self.frame_num:
 			return f'AnimationFrame({self.image}, duration={self.duration}, frame={self.frame_num})'
@@ -122,6 +123,7 @@ class Animation(_Animation):
 		top_down: bool = True,
 		loop: bool = False,
 		atlas: bool = True,
+		loader: Loader | None = None,
 	) -> Self:
 		"""Create an Animation from a file path.
 
@@ -152,7 +154,7 @@ class Animation(_Animation):
 				Defaults to True.
 		"""
 		sprite_sheet = SpriteSheet(
-			file_path, rows, cols, row_padding, col_padding, top_down, atlas=atlas
+			file_path, rows, cols, row_padding, col_padding, top_down, atlas, loader
 		)
 
 		# Copied from pyglet.image.animation.Animation.from_image_sequence as cls() call errors
@@ -229,8 +231,8 @@ class AnimationList:
 		self,
 		file_path: Path | str,
 		yaml_path: Path | str | None = None,
-		top_down: bool = True,
 		atlas: bool = True,
+		loader: Loader | None = None,
 	) -> None:
 		"""Create an animation list.
 
@@ -241,24 +243,21 @@ class AnimationList:
 				The path to the .yaml file. Exists because of possible desync if `~pyglet.resource.path` does not match cwd.
 				Must be relative to cwd or be absolute.
 				Defaults to None.
-			top_down (bool, optional):
-				If True, parse spritesheet from top-to-bottom. If False, parse from bottom-to-top.
-				Defaults to True.
 			atlas (bool, optional):
 				If True, add spritesheet to atlas for more efficient rendering but less fine control.
 				Ex. Cannot set texture parameters without setting for entire atlas.
 				If False, create separate texture. Slower but allows for more customization.
 				Defaults to True.
 		"""
-		# Revolse default yaml path
 		if yaml_path is None:
-			yaml_path = Path(file_path).absolute().with_suffix('.yaml')
+			yaml_path = Path(file_path).with_suffix('.yaml')
 
 		self.sprite_sheet = SpriteSheet.from_yaml(
 			file_path,
 			yaml_path,
-			top_down,
+			'AnimList',
 			atlas,
+			loader,
 		)
 
 		# Parse .yaml frames

@@ -9,14 +9,16 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pyglet
-import yaml
+from pyglet.resource import Loader
+
+from pyglet_gamemaker.types import YAMLDict, YAMLValidationMode
 
 from ..errors import InvalidConfigFile
 from .image_grid import ImageGrid
 from .yaml_validator import YAMLValidator
 
 if TYPE_CHECKING:
-	from typing import Any, Self, SupportsIndex
+	from typing import Self, SupportsIndex
 
 	from pyglet.image import Texture, TextureRegion
 
@@ -34,7 +36,7 @@ class SpriteSheet:
 	"""Path of .yaml config file"""
 	has_yaml: bool
 	"""If True, SpriteSheet created with .yaml data"""
-	yaml: Any | None = None
+	yaml: YAMLDict | None = None
 	"""The yaml data"""
 	rows: int
 	"""Number of rows in sheet"""
@@ -67,9 +69,9 @@ class SpriteSheet:
 		col_padding: int = 0,
 		top_down: bool = True,
 		atlas: bool = True,
+		loader: Loader | None = None,
 		*,
-		_yaml: bool = False,
-		_yaml_path: Path | str | None = None,
+		_yaml: YAMLDict | None = None,
 	) -> None:
 		"""Create a sprite sheet from a file.
 
@@ -94,78 +96,77 @@ class SpriteSheet:
 				Ex. Cannot set texture parameters without setting for entire atlas.
 				If False, create separate texture. Slower but allows for more customization.
 				Defaults to True.
-			_yaml (bool, optional):
-				If True, add yaml file path to `.yaml_path`.
-				Used internally, use `SpriteSheet.from_yaml()`.
-				Used for loading animations.
-				Defaults to False.
+			_yaml (YAMLDict, optional):
+				The parsed yaml data, if loading with yaml.
+				Defaults to None.
 			_yaml_path (Path | str, optional):
-				Path used when loading animation yaml config file.
-				Used internally, use `SpriteSheet.from_yaml()`.
-				Used for loading animations.
-				Defaults to file_path with the extension replaced to `.yaml`.
+				Path used when loading yaml config file, if _yaml is set. Used internally, use `SpriteSheet.from_yaml()`.
+				Defaults to file_path with `.yaml` suffix.
 		"""
 		self.path, self.rows, self.cols = Path(file_path), rows, cols
 		self.row_padding, self.col_padding = row_padding, col_padding
 		self.top_down = top_down
-		self.img = pyglet.resource.image(file_path, atlas=atlas)  # type: ignore[arg-type] # Should work as it uses some variation of open()
+
+		self._loader = loader or pyglet.resource._default_loader
+		self.img = self._loader.image(str(file_path), atlas=atlas)
+
 		self.image_grid = ImageGrid(
 			self.img, rows, cols, row_padding, col_padding, self.top_down
 		)
 
-		self.has_yaml = _yaml
-		if _yaml:
-			self.yaml_path = (
-				Path(_yaml_path)
-				if _yaml_path
-				else self.path.absolute().with_suffix('.yaml')
-			)
+		self.has_yaml = _yaml is not None
+		self.yaml = _yaml
 
 	@classmethod
 	def from_yaml(
 		cls,
 		file_path: Path | str,
-		yaml_path: Path | str,
-		top_down: bool = True,
+		yaml_path: Path | str | None = None,
+		yaml_type: YAMLValidationMode = 'Spritesheet',
 		atlas: bool = True,
+		loader: Loader | None = None,
 	) -> Self:
-		"""Load a spritesheet using the associated .yaml file.
+		"""Load a spritesheet using a yaml config file.
 
 		Args:
 			file_path (Path | str):
 				The path to the sprite sheet
-			yaml_path (Path | str):
-				The path to the .yaml file
-			top_down (bool, optional):
-				If True, parse spritesheet from top-to-bottom. If False, parse from bottom-to-top.
-				Defaults to True.
+			yaml_path (Path | str, optional):
+				The path to the .yaml file.
+				Defaults to file_path with `.yaml` suffix.
+			yaml_type (YAMLValidationMode, optional):
+				The type of yaml file (used to validate).
+				See `~pgm.types.YAMLValidationMode` for all supported modes.
+				Defaults to 'SpriteSheet'.
 			atlas (bool, optional):
 				If True, add spritesheet to atlas for more efficient rendering but less fine control.
 				Ex. Cannot set texture parameters without setting for entire atlas.
 				If False, create separate texture. Slower but allows for more customization.
 				Defaults to True.
 		"""
-		if isinstance(yaml_path, str):
+		file_path = Path(file_path)
+		if yaml_path is None:
+			yaml_path = file_path.with_suffix('.yaml')
+		else:
 			yaml_path = Path(yaml_path)
 
 		# Validate yaml
-		validator = YAMLValidator(yaml_path, 'Anim')
+		validator = YAMLValidator(yaml_path, yaml_type, loader)
 		errors = validator.validate()
 		if errors:
 			raise InvalidConfigFile(str(yaml_path), validator.validation_mode, errors)
 
 		# Create object
-		yaml = cls._raw_yaml(yaml_path)
 		self = cls(
 			file_path,
-			yaml['rows'],
-			yaml['cols'],
-			yaml['row-padding'],
-			yaml['col-padding'],
-			top_down,
+			validator.yaml['rows'],  # type: ignore[index]  # Guaranteed to exist
+			validator.yaml['cols'],  # type: ignore[index]
+			validator.yaml['row-padding'],  # type: ignore[index]
+			validator.yaml['col-padding'],  # type: ignore[index]
+			True,
 			atlas,
-			_yaml=True,
-			_yaml_path=yaml_path,
+			loader,
+			_yaml=validator.yaml,
 		)
 		self._name_from_yaml()
 
@@ -187,27 +188,20 @@ class SpriteSheet:
 		# Add all to lookup table
 		self.lookup = {name: i for i, name in enumerate(args)}
 
-	@staticmethod
-	def _raw_yaml(file_path: Path) -> Any:
-		with open(file_path) as file:
-			return yaml.safe_load(file)
-
 	def _name_from_yaml(self) -> None:
-		if not self.has_yaml:
+		if not self.has_yaml or self.yaml is None:
 			raise NotImplementedError(
-				'Should not run "SpriteSheet.name_with_yaml()" on a SpriteSheet with no yaml.'
+				'Should not run "SpriteSheet._name_with_yaml()" on a SpriteSheet with no yaml.'
 			)
-		with open(self.yaml_path) as file:  # type: ignore[arg-type] # self.yaml_path guaranteed to be Path if self.has_yaml
-			self.yaml = yaml.safe_load(file)
 
-			# Parse data for names
-			self.lookup.clear()
-			for row_num, row in enumerate(self.yaml['data']):
-				for col_num, id in enumerate(row):
-					# Void, not a sprite
-					if id == self.yaml['void']:
-						continue
-					self.lookup[id] = row_num * self.cols + col_num
+		# Parse data for names
+		self.lookup.clear()
+		for row_num, row in enumerate(self.yaml['data']):
+			for col_num, id in enumerate(row):
+				# Void, not a sprite
+				if id == self.yaml['void']:
+					continue
+				self.lookup[id] = row_num * self.cols + col_num
 
 	def __getitem__(
 		self,

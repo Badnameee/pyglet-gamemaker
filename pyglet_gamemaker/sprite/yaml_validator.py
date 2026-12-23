@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
+import pyglet
 import yaml
+from pyglet.resource import Loader
 
 from ..errors import (
 	EmptyConfigFile,
+	InvalidConfigFileStructure,
 	InvalidConfigValue,
 	InvalidConfigValueType,
 	MissingConfigKey,
@@ -15,7 +19,6 @@ from ..errors import (
 
 if TYPE_CHECKING:
 	from collections.abc import Callable
-	from pathlib import Path
 
 	from ..types import YAMLDict, YAMLValidationMode
 
@@ -30,35 +33,40 @@ class YAMLValidator:
 	"""
 
 	file_path: Path
-	"""Path to .yaml file. Unchangable."""
-	yaml: YAMLDict
+	"""Path to .yaml file"""
+	yaml: YAMLDict | None = None
 	"""Yaml info"""
 	validation_mode: YAMLValidationMode
 	"""The validation mode selected. Unchangable."""
 	validation_func: Callable[..., list[Exception]]
 	"""The validation function associated with mode."""
 
-	def __init__(self, file_path: Path, validation_mode: YAMLValidationMode) -> None:
+	def __init__(
+		self,
+		file_path: Path | str,
+		validation_mode: YAMLValidationMode,
+		loader: Loader | None = None,
+	) -> None:
 		"""Create a YAMLValidator.
 
 		Args:
-			file_path (Path):
+			file_path (Path | str):
 				Path to the .yaml file
 			validation_mode (YAMLValidationMode):
-				The mode of validation. See `~pgm.types.YAMLValidationMode` for all supposed modes.
+				The mode of validation. See `~pgm.types.YAMLValidationMode` for all supported modes.
 		"""
-		self.file_path, self.validation_mode = file_path, validation_mode
+		self.file_path, self.validation_mode = Path(file_path), validation_mode
+		self._loader = loader or pyglet.resource._default_loader
 
-		with open(self.file_path) as file:
-			self.yaml = yaml.safe_load(file)
-
-		if validation_mode == 'Anim':
-			self.validation_func = self._validate_anim
-			return
-
-		raise NotImplementedError(
-			f'{validation_mode} not a currently supported YAML validation type.'
-		)
+		match validation_mode:
+			case 'AnimList':
+				self.validation_func = self._validate_anim
+			case 'Spritesheet':
+				self.validation_func = self._validate_spritesheet
+			case _:
+				raise NotImplementedError(
+					f'{validation_mode} not a currently supported YAML validation type.'
+				)
 
 	def validate(self) -> list[Exception]:
 		"""Run validation function.
@@ -67,6 +75,13 @@ class YAMLValidator:
 			list[Exception]:
 				All exceptions raised during validation
 		"""
+		# First check for valid file
+		with self._loader.file(str(self.file_path)) as file:
+			raw_yaml = yaml.safe_load(file)
+		if not isinstance(raw_yaml, dict):
+			raise InvalidConfigFileStructure(str(self.file_path), dict, type(raw_yaml))
+		self.yaml = raw_yaml
+
 		return self.validation_func()
 
 	def _validate_anim(self) -> list[Exception]:
@@ -170,13 +185,13 @@ class YAMLValidator:
 		if not self.yaml:
 			return
 
-		# top-down: {bool}
+		"""# top-down: {bool}
 		if 'top-down' not in self.yaml:
 			errors.append(MissingConfigKey('top-down'))
 		elif not isinstance(self.yaml['top-down'], bool):
 			errors.append(
 				InvalidConfigValueType('top-down', bool, type(self.yaml['top-down']))
-			)
+			)"""
 
 		# delimiter: {str}
 		if 'delimiter' not in self.yaml:
@@ -278,7 +293,7 @@ class YAMLValidator:
 
 			for row_num, row in enumerate(self.yaml['data']):
 				# Get row number error message
-				row_num_error = f'{{Row # {row_num + 1}}}'
+				row_num_error = f'{{Row #{row_num + 1}}}'
 
 				if not isinstance(row, list):
 					errors.append(
@@ -305,14 +320,14 @@ class YAMLValidator:
 					# ]
 					for col_num, id in enumerate(row):
 						# Get column number error message
-						col_num_error = f'{{Col # {col_num + 1}}}'
+						col_num_error = f'{{Col #{col_num + 1}}}'
 
 						if not isinstance(id, str):
 							errors.append(
 								InvalidConfigValueType(
 									('data', row_num_error, col_num_error),
 									str,
-									type(row),
+									type(id),
 								)
 							)
 						else:
@@ -342,3 +357,120 @@ class YAMLValidator:
 										id,
 									)
 								)
+
+	def _validate_spritesheet(self) -> list[Exception]:
+		# Same as Anim validation but remove a few parts
+		# NOTE: Tried to automate this but the validation was too specific
+
+		if not self.yaml:
+			raise EmptyConfigFile(self.file_path)
+
+		errors: list[Exception] = []
+
+		# Conditions of .yaml file that affect future validation
+		# 	Mitigates cascading errors
+		conditions = {
+			'rows': False,
+			'cols': False,
+			'void': False,
+		}
+
+		self._validate_spritesheet_row_col(conditions, errors)
+
+		self._validate_spritesheet_padding(conditions, errors)
+
+		self._validate_spritesheet_misc_settings(conditions, errors)
+
+		self._validate_spritesheet_data(conditions, errors)
+
+		return errors
+
+	def _validate_spritesheet_row_col(
+		self, conditions: dict[str, bool], errors: list[Exception]
+	) -> None:
+		self._validate_anim_row_col(conditions, errors)
+
+	def _validate_spritesheet_padding(
+		self, conditions: dict[str, bool], errors: list[Exception]
+	) -> None:
+		self._validate_anim_padding(conditions, errors)
+
+	def _validate_spritesheet_misc_settings(
+		self, conditions: dict[str, bool], errors: list[Exception]
+	) -> None:
+		if not self.yaml:
+			return
+
+		# void: {str}
+		if 'void' not in self.yaml:
+			errors.append(MissingConfigKey('void'))
+		elif not isinstance(self.yaml['void'], str):
+			errors.append(InvalidConfigValueType('void', str, type(self.yaml['void'])))
+		else:
+			conditions['void'] = True
+
+	def _validate_spritesheet_data(
+		self, conditions: dict[str, bool], errors: list[Exception]
+	) -> None:
+		if not self.yaml:
+			return
+
+		# data: {list}
+		if 'data' not in self.yaml:
+			errors.append(MissingConfigKey('data'))
+		elif not isinstance(self.yaml['data'], list):
+			errors.append(InvalidConfigValueType('data', list, type(self.yaml['data'])))
+
+		# data -> list[ {list} * {rows} ]
+		else:
+			if conditions['rows'] and len(self.yaml['data']) != self.yaml['rows']:
+				errors.append(
+					InvalidConfigValue(
+						'data', f'len() == {self.yaml["rows"]}', len(self.yaml['data'])
+					)
+				)
+
+			for row_num, row in enumerate(self.yaml['data']):
+				# Get row number error message
+				row_num_error = f'{{Row #{row_num + 1}}}'
+
+				if not isinstance(row, list):
+					errors.append(
+						InvalidConfigValueType(('data', row_num_error), list, type(row))
+					)
+
+				# data -> list[ list[ ... * {cols} ] ]
+				else:
+					if conditions['cols'] and len(row) != self.yaml['cols']:
+						errors.append(
+							InvalidConfigValue(
+								('data', row_num_error),
+								f'len() == {self.yaml["cols"]}',
+								len(self.yaml['data']),
+							)
+						)
+
+					# data -> list[ list[ {{int > 0} | {void}} * cols ] ]
+					for col_num, id in enumerate(row):
+						# Get column number error message
+						col_num_error = f'{{Col #{col_num + 1}}}'
+
+						if conditions['void'] and id == self.yaml['void']:
+							continue
+
+						if not isinstance(id, int):
+							errors.append(
+								InvalidConfigValueType(
+									('data', row_num_error, col_num_error),
+									int,
+									type(id),
+								)
+							)
+						elif id <= 0:
+							errors.append(
+								InvalidConfigValue(
+									('data', row_num_error, col_num_error),
+									f'{{int > 0}} | {self.yaml["void"]}',
+									id,
+								)
+							)
