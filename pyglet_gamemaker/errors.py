@@ -38,7 +38,7 @@ class InvalidConfigKeyType(TypeError):
 	hierarchy: Any | tuple[Any, ...]
 	"""Key hierarchy pointing to error"""
 	expected: type | tuple[type, ...]
-	"""Expected type or types of key"""
+	"""Expected type(s) of key"""
 	actual: type
 	"""Actual type of key"""
 
@@ -75,7 +75,7 @@ class InvalidConfigValueType(ValueError):
 	hierarchy: Any | tuple[Any, ...]
 	"""Key hierarchy pointing to error"""
 	expected: type | tuple[type, ...]
-	"""Expected type or types of value"""
+	"""Expected type(s) of value"""
 	actual: type
 	"""Actual type of key"""
 
@@ -140,7 +140,7 @@ class InvalidConfigFile(RuntimeError):
 	file_path: str
 	"""Path to .yaml file"""
 	validation_mode: str
-	"""The mode of validation /yaml file failed"""
+	"""The mode of validation yaml file failed"""
 	errors: list[Exception]
 	"""All errors generated while parsing .yaml file"""
 
@@ -189,4 +189,37 @@ class MissingAttr(TypeError):
 		self.attr_name = attr_name
 
 	def __str__(self) -> str:
-		return f'{self.obj.__class__.__name__}(ID="{self.obj.ID}") must receive an {self.attr_name} value or a scene to extract {self.attr_name} from.'
+		return f'{self.obj.__class__.__name__}(ID="{self.obj.ID}") must receive an value for {self.attr_name} or a scene to extract it from.'
+
+
+class InvalidConfigFileStructure(RuntimeError):
+	"""Invalid .yaml file structure (e.g. does not parse into a dictionary)."""
+
+	#* Instance vars
+	file_path: str
+	"""Path to .yaml file"""
+	expected: type | tuple[type, ...]
+	"""Expected file parse type(s)"""
+	actual: type
+	"""Actual type of key"""
+
+	def __init__(
+		self,
+		file_path: str,
+		expected: type | tuple[type, ...],
+		actual: type,
+	) -> None:
+		self.file_path = file_path
+		self.expected = expected
+		self.actual = actual
+
+	def __str__(self) -> str:
+		s = f'Config file at "{self.file_path}". '
+		s += 'Expected value type '
+		if isinstance(self.expected, tuple):
+			s += ' | '.join(type.__name__ for type in self.expected)
+		else:
+			s += self.expected.__name__
+
+		s += f', got type {self.actual.__name__} instead.'
+		return f'{self.__class__.__name__}: {s}'
