@@ -135,7 +135,7 @@ class Scene(ABC):
 			**kwargs (Any):
 				Any extra data
 		"""
-		self.window._on_scene_change(new_scene, *args, **kwargs)
+		self.window._change_scene(new_scene, *args, **kwargs)
 
 	@abstractmethod
 	def initialize(self) -> None:
