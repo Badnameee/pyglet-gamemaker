@@ -99,11 +99,14 @@ class TriggerStatus(Flag):
 	"""All possible trigger statuses, as a bit flag.
 
 	`.MOUSE_NOHIT` or `.MOUSE_HIT`: Whether mouse is overlapping trigger
+	`.MOUSE_NOPRESS` or `.MOUSE_PRESS`: Whether mouse is overlapping trigger
 	`.TRIGGER_NOHIT` or `.TRIGGER_HIT`: Whether anything is overlapping trigger
 	"""
 
 	MOUSE_NOHIT = auto()
 	MOUSE_HIT = auto()
+	MOUSE_NOPRESS = auto()
+	MOUSE_PRESS = auto()
 	TRIGGER_NOHIT = auto()
 	TRIGGER_HIT = auto()
 
@@ -115,6 +118,12 @@ class TriggerInteractType(IntEnum):
 	NONE = 1
 	OVERLAP = 2
 	COLLIDE = 3
+
+
+class TriggerMouseInteractType(Enum):
+	HOVER = auto()
+	PRESS = auto()
+	RELEASE = auto()
 
 
 @runtime_checkable

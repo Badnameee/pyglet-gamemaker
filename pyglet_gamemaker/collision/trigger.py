@@ -27,6 +27,7 @@ from ..types import (
 	AnchorYDynamicPresetValues,
 	HasHitbox,
 	TriggerInteractType,
+	TriggerMouseInteractType,
 	TriggerStatus,
 	TriggerSubType,
 )
@@ -54,6 +55,8 @@ class Trigger(BaseObject):
 	- `on_mouse_trigger_enter(self, x, y, MTV)` when mouse enters trigger
 	- `on_mouse_trigger_motion(self, x, y, MTV)` when mouse moves in trigger
 	- `on_mouse_trigger_exit(self, x, y)` when mouse exits trigger
+	- `on_mouse_trigger_press(self, x, y, MTV)` when mouse presses inside trigger
+	- `on_mouse_trigger_release(self, x, y)` when mouse releases inside trigger (even if pressed outside trigger)
 	- `on_trigger_overlap_enter(self, other, MTV)` when trigger 1 enters trigger 2 (with overlap trigger type)
 	- `on_trigger_collide_enter(self, other, MTV)` when trigger 1 enters trigger 2 (with collide trigger type) (NOTE: Triggers will still be colliding when event dispatched)
 	- `on_trigger_overlap_motion(self, x, y, MTV)` when trigger 1 moves inside trigger 2 (with overlap trigger type)
@@ -66,6 +69,8 @@ class Trigger(BaseObject):
 		'on_mouse_trigger_enter',
 		'on_mouse_trigger_motion',
 		'on_mouse_trigger_exit',
+		'on_mouse_trigger_press',
+		'on_mouse_trigger_release',
 		'on_trigger_overlap_enter',
 		'on_trigger_collide_enter',
 		'on_trigger_overlap_motion',
@@ -91,7 +96,7 @@ class Trigger(BaseObject):
 	"""Subtype (ex. 'RECT') of trigger"""
 	enabled: bool = True
 	"""If True, trigger is enabled and dispatches events"""
-	status = TriggerStatus.MOUSE_NOHIT | TriggerStatus.TRIGGER_NOHIT
+	status = TriggerStatus.MOUSE_NOHIT | TriggerStatus.MOUSE_NOPRESS | TriggerStatus.TRIGGER_NOHIT
 	"""Flag for status of trigger. See `~pgm.types.TriggerStatus`."""
 	dispatch: bool
 	"""If False, don't dispatch events to handlers"""
@@ -560,9 +565,6 @@ class Trigger(BaseObject):
 		Returns:
 			tuple[bool, Vec2 | None]: Whether collision passed and MTV (None if no collision)
 		"""
-		if not self.enabled:
-			return False, None
-
 		#* Step 1: Get the normal axes of each edge
 		axes = self._get_axes()
 
@@ -754,7 +756,7 @@ class Trigger(BaseObject):
 		if axis == 'y':
 			return coord[0] * math.sin(self.angle) + coord[1] * math.cos(self.angle)
 
-	def _update_mouse_collision(self, x: int, y: int) -> None:
+	def _update_mouse_collision(self, x: int, y: int, interact_type: TriggerMouseInteractType) -> None:
 		# Update the status of the mouse given new info
 
 		if not self._mouse_trigger:
@@ -768,24 +770,53 @@ class Trigger(BaseObject):
 
 		# Enter
 		if collided:
-			# First time
-			if self.status & TriggerStatus.MOUSE_NOHIT:
-				self.status &= ~TriggerStatus.MOUSE_NOHIT
-				self.status |= TriggerStatus.MOUSE_HIT
-				if self.dispatch:
-					self.dispatch_event('on_mouse_trigger_enter', self, x, y, MTV)
-			# Repeat offender
-			elif self.dispatch:
-				self.dispatch_event('on_mouse_trigger_motion', self, x, y, MTV)
+
+			# Motion/Drag
+			if interact_type == TriggerMouseInteractType.HOVER:
+				# First time
+				if self.status & TriggerStatus.MOUSE_NOHIT:
+					self.status &= ~TriggerStatus.MOUSE_NOHIT
+					self.status |= TriggerStatus.MOUSE_HIT
+					if self.dispatch:
+						self.dispatch_event('on_mouse_trigger_enter', self, x, y, MTV)
+				# Repeat offender
+				elif self.dispatch:
+					self.dispatch_event('on_mouse_trigger_motion', self, x, y, MTV)
+
+			# Press
+			elif interact_type == TriggerMouseInteractType.PRESS:
+				if self.status & TriggerStatus.MOUSE_NOPRESS:
+					self.status &= ~TriggerStatus.MOUSE_NOPRESS
+					self.status |= TriggerStatus.MOUSE_PRESS
+					if self.dispatch:
+						self.dispatch_event('on_mouse_trigger_press', self, x, y, MTV)
+
+			# Release
+			else:
+				if self.status & TriggerStatus.MOUSE_PRESS:
+					self.status &= ~TriggerStatus.MOUSE_PRESS
+					self.status |= TriggerStatus.MOUSE_NOPRESS
+					if self.dispatch:
+						self.dispatch_event('on_mouse_trigger_release', self, x, y)
 
 		# Exit
 		else:
-			# First time
-			if self.status & TriggerStatus.MOUSE_HIT:
-				self.status &= ~TriggerStatus.MOUSE_HIT
-				self.status |= TriggerStatus.MOUSE_NOHIT
-				if self.dispatch:
-					self.dispatch_event('on_mouse_trigger_exit', self, x, y)
+
+			# Motion/Drag
+			if interact_type == TriggerMouseInteractType.HOVER:
+				# First time
+				if self.status & TriggerStatus.MOUSE_HIT:
+					self.status &= ~TriggerStatus.MOUSE_HIT
+					self.status |= TriggerStatus.MOUSE_NOHIT
+					if self.dispatch:
+						self.dispatch_event('on_mouse_trigger_exit', self, x, y)
+
+			# Release
+			elif interact_type == TriggerMouseInteractType.RELEASE: # noqa: SIM102
+				# Reset flag (stale flag will prevent next press from registering)
+				if self.status & TriggerStatus.MOUSE_PRESS:
+					self.status &= ~TriggerStatus.MOUSE_PRESS
+					self.status |= TriggerStatus.MOUSE_NOPRESS
 
 		self._last_mouse_info = x, y
 
@@ -803,19 +834,19 @@ class Trigger(BaseObject):
 	def _on_mouse_press(self, x: int, y: int, _buttons: int, _modifiers: int) -> bool:
 		if not self.enabled:
 			return False
-		self._update_mouse_collision(x, y)
+		self._update_mouse_collision(x, y, TriggerMouseInteractType.PRESS)
 		return False
 
 	def _on_mouse_motion(self, x: int, y: int, _dx: int, _dy: int) -> bool:
 		if not self.enabled:
 			return False
-		self._update_mouse_collision(x, y)
+		self._update_mouse_collision(x, y, TriggerMouseInteractType.HOVER)
 		return False
 
 	def _on_mouse_release(self, x: int, y: int, _buttons: int, _modifiers: int) -> bool:
 		if not self.enabled:
 			return False
-		self._update_mouse_collision(x, y)
+		self._update_mouse_collision(x, y, TriggerMouseInteractType.RELEASE)
 		return False
 
 	def _on_mouse_drag(
@@ -823,7 +854,7 @@ class Trigger(BaseObject):
 	) -> bool:
 		if not self.enabled:
 			return False
-		self._update_mouse_collision(x, y)
+		self._update_mouse_collision(x, y, TriggerMouseInteractType.HOVER)
 		return False
 
 	def enable(self) -> None:  # noqa: D102

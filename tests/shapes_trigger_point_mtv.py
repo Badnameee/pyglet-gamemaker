@@ -8,6 +8,7 @@ sys.path.append(os.getcwd())
 
 from pyglet_gamemaker.collision.rect import Rect
 from pyglet_gamemaker.scene import Scene
+from pyglet_gamemaker.types import TriggerMouseInteractType
 from pyglet_gamemaker.window import Window
 
 
@@ -35,18 +36,30 @@ class Scene1(Scene):
 		)
 		self.objs = []
 
+		# Set to True to disable r1 moving and test mouse pressing
+		self.test_press = False
+
 	def on_mouse_trigger_enter(self, trigger, x, y, MTV):
-		print(f'Mouse entered {trigger.ID} @ ({x}, {y})')
-		self.r1.pos += MTV
+		#print(f'Mouse entered {trigger.ID} @ ({x}, {y})')
+		if not self.test_press:
+			self.r1.pos += MTV
 
 	def on_mouse_trigger_motion(self, trigger, x, y, MTV):
-		self.r1.pos += MTV
-		self.r1.trigger._update_mouse_collision(x, y)
+		if not self.test_press:
+			self.r1.pos += MTV
+			self.r1.trigger._update_mouse_collision(x, y, TriggerMouseInteractType.HOVER)
 
 	def on_mouse_trigger_exit(self, trigger, x, y):
-		print(f'Mouse exited {trigger.ID} @ ({x}, {y})')
-		self.r1.pos = self.r2.pos
-		self.r1.trigger._update_mouse_collision(x, y)
+		#print(f'Mouse exited {trigger.ID} @ ({x}, {y})')
+		if not self.test_press:
+			self.r1.pos = self.r2.pos
+			self.r1.trigger._update_mouse_collision(x, y, TriggerMouseInteractType.HOVER)
+
+	def on_mouse_trigger_press(self, trigger, x, y, MTV):
+		print(f'Mouse pressed {trigger.ID} @ ({x}, {y})')
+
+	def on_mouse_trigger_release(self, trigger, x, y):
+		print(f'Mouse released {trigger.ID} @ ({x}, {y})')
 
 	def disable(self): ...
 
