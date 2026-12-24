@@ -56,7 +56,7 @@ class Trigger(BaseObject):
 	- `on_mouse_trigger_exit(self, x, y)` when mouse exits trigger
 	- `on_trigger_overlap_enter(self, other, MTV)` when trigger 1 enters trigger 2 (with overlap trigger type)
 	- `on_trigger_collide_enter(self, other, MTV)` when trigger 1 enters trigger 2 (with collide trigger type) (NOTE: Triggers will still be colliding when event dispatched)
-	- `on_mouse_overlap_motion(self, x, y, MTV)` when trigger 1 moves inside trigger 2 (with overlap trigger type)
+	- `on_trigger_overlap_motion(self, x, y, MTV)` when trigger 1 moves inside trigger 2 (with overlap trigger type)
 	- `on_trigger_overlap_exit(self, other)` when trigger 1 exits trigger 2 (with overlap trigger type)
 	- `on_trigger_collide_exit(self, other)` when trigger 1 exits trigger 2 (with collide trigger type)
 	"""
