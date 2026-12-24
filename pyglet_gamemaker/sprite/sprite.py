@@ -169,6 +169,7 @@ class Sprite(PySprite, Widget):
 		self._vertex_list.translate[:] = (self._pos[0], self._pos[1], self._z) * 4  # type: ignore[union-attr]
 
 	def _set_scale(self) -> None:
+		self._calc_anchor()
 		self._vertex_list.position[:] = self._get_vertices()  # type: ignore[union-attr]
 
 	def _calc_anchor(self) -> None:
