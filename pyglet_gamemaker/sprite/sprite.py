@@ -324,8 +324,8 @@ class Sprite(PySprite, Widget):
 		return self.width / self._texture.width / self.scale
 
 	@scale_x.setter
-	def scale_x(self, scale_x: float) -> None:
-		self.width = self._texture.width * scale_x
+	def scale_x(self, val: float) -> None:
+		self._scale_x = val
 		self._set_scale()
 
 	@property
@@ -337,8 +337,8 @@ class Sprite(PySprite, Widget):
 		return self.height / self._texture.height / self.scale
 
 	@scale_y.setter
-	def scale_y(self, scale_y: float) -> None:
-		self.height = self._texture.height * scale_y
+	def scale_y(self, val: float) -> None:
+		self._scale_y = val
 		self._set_scale()
 
 	@property
