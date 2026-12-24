@@ -317,11 +317,8 @@ class Sprite(PySprite, Widget):
 
 	@property
 	def scale_x(self) -> float:
-		"""Scale factor on x-axis.
-
-		Guarantees entire width is multiplied by scale_x, even though edges not scaled.
-		"""
-		return self.width / self._texture.width / self.scale
+		"""Scale factor on x-axis."""
+		return self._scale_x
 
 	@scale_x.setter
 	def scale_x(self, val: float) -> None:
@@ -330,11 +327,8 @@ class Sprite(PySprite, Widget):
 
 	@property
 	def scale_y(self) -> float:
-		"""Scale factor on y-axis.
-
-		Guarantees entire height is multiplied by scale_y, even though edges not scaled.
-		"""
-		return self.height / self._texture.height / self.scale
+		"""Scale factor on y-axis."""
+		return self._scale_y
 
 	@scale_y.setter
 	def scale_y(self, val: float) -> None:
