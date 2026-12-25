@@ -73,8 +73,8 @@ class Button(_PushButton, Widget):
 		ID: str,
 		image_sheet: SpriteSheet | DefaultResources,
 		image_start: str | int = 0,
-		x: float | None = None,
-		y: float | None = None,
+		x: str | float | None = None,
+		y: str | float | None = None,
 		window: Window | None = None,
 		scene: Scene | None = None,
 		batch: Batch | None = None,
@@ -94,10 +94,10 @@ class Button(_PushButton, Widget):
 			image_start (str | int, optional):
 				The starting index of the button images.
 				Defaults to 0.
-			x (float, optional):
+			x (str | float, optional):
 				Anchored x position. Can be set through `Scene.WIDGET_POS` if scene is provided.
 				Defaults to None.
-			y (float, optional):
+			y (str | float, optional):
 				Anchored y position. Can be set through `Scene.WIDGET_POS` if scene is provided.
 				Defaults to None.
 			window (Window, optional):

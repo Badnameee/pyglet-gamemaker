@@ -66,8 +66,8 @@ class Entry(TextEntry, Widget):
 		self,
 		ID: str,
 		text: str = '',
-		x: float | None = None,
-		y: float | None = None,
+		x: str | float | None = None,
+		y: str | float | None = None,
 		width: int | None = None,
 		window: Window | None = None,
 		scene: Scene | None = None,
@@ -90,10 +90,10 @@ class Entry(TextEntry, Widget):
 			text (str, optional):
 				Initial display text.
 				Defaults to ''.
-			x (float, optional):
+			x (str | float, optional):
 				Anchored x position. Can be set through `Scene.WIDGET_POS` if scene is provided.
 				Defaults to None.
-			y (float, optional):
+			y (str | float, optional):
 				Anchored y position. Can be set through `Scene.WIDGET_POS` if scene is provided.
 				Defaults to None.
 			width (int, optional):
