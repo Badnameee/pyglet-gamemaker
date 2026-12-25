@@ -5,6 +5,7 @@ import sys
 
 sys.path.append(os.getcwd())
 
+from typing import Any
 
 from pyglet.shapes import Circle
 from pyglet.window import key
@@ -100,7 +101,7 @@ class Scene1(Scene):
 	def disable(self):
 		self.button.disable()
 
-	def enable(self):
+	def enable(self, *args: Any, **kwargs: Any):
 		self.button.enable()
 
 

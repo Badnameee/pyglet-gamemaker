@@ -6,6 +6,7 @@ import sys
 sys.path.append(os.getcwd())
 
 from pathlib import Path
+from typing import Any
 
 import pyglet
 from pyglet.gl import GL_NEAREST
@@ -117,7 +118,7 @@ class Scene1(Scene):
 			f'New Scale: {self.sprite2.scale} | {self.sprite2.scale_x:.3f}, {self.sprite2.scale_y:.3f}'
 		)
 
-	def enable(self):
+	def enable(self, *args: Any, **kwargs: Any):
 		pyglet.clock.schedule_interval(self.update, 1 / 60)
 		if self.draggable:
 			self.window.push_handlers(self.on_mouse_motion)

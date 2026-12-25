@@ -6,6 +6,7 @@ import sys
 sys.path.append(os.getcwd())
 
 import math
+from typing import Any
 
 import pyglet
 from pyglet.window import key
@@ -91,7 +92,7 @@ class Scene1(Scene):
 	def disable(self):
 		pyglet.clock.unschedule(self.update)
 
-	def enable(self):
+	def enable(self, *args: Any, **kwargs: Any):
 		pyglet.clock.schedule_interval(self.update, 1 / 60)
 
 

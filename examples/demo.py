@@ -5,6 +5,7 @@ from __future__ import annotations
 import functools
 import os
 import sys
+from typing import Any
 
 from pyglet_gamemaker.collision.rect import Rect
 from pyglet_gamemaker.gui import Button, Entry
@@ -136,7 +137,7 @@ class TextScene(Scene):
 		elif button.ID == 'Prev':
 			print('prev')
 
-	def enable(self) -> None:  # noqa: D102
+	def enable(self, *args: Any, **kwargs: Any) -> None:  # noqa: D102
 		self.hud.enable()
 		self.welcome.enable()
 		pyglet.clock.schedule_interval(self.update, 1 / 60)

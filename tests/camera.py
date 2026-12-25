@@ -5,6 +5,8 @@ import sys
 
 sys.path.append(os.getcwd())
 
+from typing import Any
+
 import pyglet
 from pyglet.shapes import Circle, Rectangle
 from pyglet.window import key
@@ -72,7 +74,7 @@ class Scene1(Scene):
 		if self.pressed[key.PERIOD]:
 			self.window.camera.rotate(z=rotate)
 
-	def enable(self):
+	def enable(self, *args: Any, **kwargs: Any):
 		pyglet.clock.schedule_interval(self.update, 1 / 60)
 
 	def disable(self):

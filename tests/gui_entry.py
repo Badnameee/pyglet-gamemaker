@@ -5,6 +5,8 @@ import sys
 
 sys.path.append(os.getcwd())
 
+from typing import Any
+
 from pyglet.graphics import Group
 from pyglet.shapes import Circle
 from pyglet.window import key
@@ -81,7 +83,7 @@ class Scene1(Scene):
 	def on_submit(self, entry, text):
 		print(f'{self.__class__.__name__}: "{entry.ID}" submitted! "{text}"')
 
-	def enable(self):
+	def enable(self, *args: Any, **kwargs: Any):
 		for widget in self.widgets.values():
 			widget.enable()
 

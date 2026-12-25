@@ -5,6 +5,8 @@ import sys
 
 sys.path.append(os.getcwd())
 
+from typing import Any
+
 import pyglet
 
 from pyglet_gamemaker.collision.rect import Rect
@@ -93,7 +95,7 @@ class Scene1(Scene):
 		if t1.ID == 'Main':
 			print(f'Collide Exit: "{t1.ID}", "{t2.ID}"')
 
-	def enable(self):
+	def enable(self, *args: Any, **kwargs: Any):
 		self.main.enable()
 		for small in self.small:
 			small.enable()

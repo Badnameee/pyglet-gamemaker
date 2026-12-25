@@ -5,6 +5,8 @@ import sys
 
 sys.path.append(os.getcwd())
 
+from typing import Any
+
 from pyglet_gamemaker import colors
 from pyglet_gamemaker.collision.rect import Rect
 from pyglet_gamemaker.gui.button import Button
@@ -71,7 +73,7 @@ class TestScene(Scene):
 		if button.ID == 'Test3':
 			self.dispatch_event('on_scene_change', 'TestScene2')
 
-	def enable(self):
+	def enable(self, *args: Any, **kwargs: Any):
 		print(f'{self.__class__.__name__} enabled')
 		self.txt.enable()
 		self.button.enable()
@@ -140,7 +142,7 @@ class TestScene2(Scene):
 		if button.ID == 'Test3':
 			self.dispatch_event('on_scene_change', 'TestScene')
 
-	def enable(self):
+	def enable(self, *args: Any, **kwargs: Any):
 		print(f'{self.__class__.__name__} enabled')
 		self.txt.enable()
 		self.button.enable()

@@ -5,6 +5,8 @@ import sys
 
 sys.path.append(os.getcwd())
 
+from typing import Any
+
 from pyglet.shapes import Rectangle
 
 from pyglet_gamemaker.collision.trigger import Trigger
@@ -35,9 +37,9 @@ class Scene1(Scene):
 	def on_mouse_trigger_exit(self, trigger, x, y):
 		print(f'Mouse exited {trigger.ID} @ ({x}, {y})')
 
-	def disable(self): ...
+	def enable(self, *args: Any, **kwargs: Any): ...
 
-	def enable(self): ...
+	def disable(self): ...
 
 
 window = Window(640, 480)

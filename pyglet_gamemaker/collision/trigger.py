@@ -33,7 +33,7 @@ from ..types import (
 )
 
 if TYPE_CHECKING:
-	from typing import Self
+	from typing import Any, Self
 
 	from ..scene import Scene
 	from ..types import Anchor, Axis, EventHandler, Point2D
@@ -96,7 +96,11 @@ class Trigger(BaseObject):
 	"""Subtype (ex. 'RECT') of trigger"""
 	enabled: bool = True
 	"""If True, trigger is enabled and dispatches events"""
-	status = TriggerStatus.MOUSE_NOHIT | TriggerStatus.MOUSE_NOPRESS | TriggerStatus.TRIGGER_NOHIT
+	status = (
+		TriggerStatus.MOUSE_NOHIT
+		| TriggerStatus.MOUSE_NOPRESS
+		| TriggerStatus.TRIGGER_NOHIT
+	)
 	"""Flag for status of trigger. See `~pgm.types.TriggerStatus`."""
 	dispatch: bool
 	"""If False, don't dispatch events to handlers"""
@@ -756,7 +760,9 @@ class Trigger(BaseObject):
 		if axis == 'y':
 			return coord[0] * math.sin(self.angle) + coord[1] * math.cos(self.angle)
 
-	def _update_mouse_collision(self, x: int, y: int, interact_type: TriggerMouseInteractType) -> None:
+	def _update_mouse_collision(
+		self, x: int, y: int, interact_type: TriggerMouseInteractType
+	) -> None:
 		# Update the status of the mouse given new info
 
 		if not self._mouse_trigger:
@@ -770,7 +776,6 @@ class Trigger(BaseObject):
 
 		# Enter
 		if collided:
-
 			# Motion/Drag
 			if interact_type == TriggerMouseInteractType.HOVER:
 				# First time
@@ -801,7 +806,6 @@ class Trigger(BaseObject):
 
 		# Exit
 		else:
-
 			# Motion/Drag
 			if interact_type == TriggerMouseInteractType.HOVER:
 				# First time
@@ -812,7 +816,7 @@ class Trigger(BaseObject):
 						self.dispatch_event('on_mouse_trigger_exit', self, x, y)
 
 			# Release
-			elif interact_type == TriggerMouseInteractType.RELEASE: # noqa: SIM102
+			elif interact_type == TriggerMouseInteractType.RELEASE:  # noqa: SIM102
 				# Reset flag (stale flag will prevent next press from registering)
 				if self.status & TriggerStatus.MOUSE_PRESS:
 					self.status &= ~TriggerStatus.MOUSE_PRESS
@@ -857,7 +861,7 @@ class Trigger(BaseObject):
 		self._update_mouse_collision(x, y, TriggerMouseInteractType.HOVER)
 		return False
 
-	def enable(self) -> None:  # noqa: D102
+	def enable(self, *args: Any, **kwargs: Any) -> None:  # noqa: D102
 		self.enabled = True
 
 	def disable(self) -> None:  # noqa: D102

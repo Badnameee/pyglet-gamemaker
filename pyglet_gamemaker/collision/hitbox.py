@@ -27,7 +27,7 @@ from ..types import (
 from .trigger import Trigger, TriggerCircle
 
 if TYPE_CHECKING:
-	from typing import Self
+	from typing import Any, Self
 
 	from ..scene import Scene
 	from ..types import Color, HasHitbox, Point2D
@@ -283,7 +283,7 @@ class Hitbox(BaseObject):
 			self.trigger._calc_anchor()
 		self._calc_coords()
 
-	def enable(self) -> None:  # noqa: D102
+	def enable(self, *args: Any, **kwargs: Any) -> None:  # noqa: D102
 		self.trigger.enable()
 		self.render.visible = True
 
@@ -541,7 +541,7 @@ class HitboxCircle(BaseObject):
 		self.trigger._calc_anchor()
 		self._calc_coords()
 
-	def enable(self) -> None:  # noqa: D102
+	def enable(self, *args: Any, **kwargs: Any) -> None:  # noqa: D102
 		self.trigger.enable()
 		self.render.visible = True
 

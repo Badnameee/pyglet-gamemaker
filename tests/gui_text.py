@@ -7,6 +7,7 @@ sys.path.append(os.getcwd())
 
 import random
 import string
+from typing import Any
 
 import pyglet
 from pyglet.shapes import Circle
@@ -91,7 +92,7 @@ class Scene1(Scene):
 		print('disabling')
 		pyglet.clock.unschedule(self.update)
 
-	def enable(self):
+	def enable(self, *args: Any, **kwargs: Any):
 		self.txt.enable()
 		pyglet.clock.schedule_interval(self.update, 1 / 60)
 
