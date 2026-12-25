@@ -128,7 +128,11 @@ class Trigger(BaseObject):
 	"""Holds the *untransformed* coords relative to anchor pos"""
 	_rotation_amount: tuple[Point2D, ...] = ()
 	"""Holds the translation due to rotation of each point"""
-	_last_mouse_info: Point2D = 0, 0
+	_last_mouse_info: tuple[float, float, TriggerMouseInteractType] = (
+		0,
+		0,
+		TriggerMouseInteractType.HOVER,
+	)
 	_mouse_trigger: Trigger | None = None
 	"""Trigger on the mouse for mouse detection"""
 
@@ -760,10 +764,9 @@ class Trigger(BaseObject):
 		if axis == 'y':
 			return coord[0] * math.sin(self.angle) + coord[1] * math.cos(self.angle)
 
-	def _update_mouse_collision(
-		self, x: int, y: int, interact_type: TriggerMouseInteractType
-	) -> None:
-		# Update the status of the mouse given new info
+	def _update_mouse_collision(self) -> None:
+		# Update the status of the mouse according to _last_mouse_info
+		x, y, interact_type = self._last_mouse_info
 
 		if not self._mouse_trigger:
 			self._mouse_trigger = Trigger.from_point(
@@ -822,8 +825,6 @@ class Trigger(BaseObject):
 					self.status &= ~TriggerStatus.MOUSE_PRESS
 					self.status |= TriggerStatus.MOUSE_NOPRESS
 
-		self._last_mouse_info = x, y
-
 	def bind_mouse(self) -> None:
 		"""Bind mouse events to trigger."""
 		if not self.window:
@@ -836,33 +837,39 @@ class Trigger(BaseObject):
 		)
 
 	def _on_mouse_press(self, x: int, y: int, _buttons: int, _modifiers: int) -> bool:
+		self._last_mouse_info = x, y, TriggerMouseInteractType.PRESS
 		if not self.enabled:
 			return False
-		self._update_mouse_collision(x, y, TriggerMouseInteractType.PRESS)
+		self._update_mouse_collision()
 		return False
 
 	def _on_mouse_motion(self, x: int, y: int, _dx: int, _dy: int) -> bool:
+		self._last_mouse_info = x, y, TriggerMouseInteractType.HOVER
 		if not self.enabled:
 			return False
-		self._update_mouse_collision(x, y, TriggerMouseInteractType.HOVER)
+		self._update_mouse_collision()
 		return False
 
 	def _on_mouse_release(self, x: int, y: int, _buttons: int, _modifiers: int) -> bool:
+		self._last_mouse_info = x, y, TriggerMouseInteractType.RELEASE
 		if not self.enabled:
 			return False
-		self._update_mouse_collision(x, y, TriggerMouseInteractType.RELEASE)
+		self._update_mouse_collision()
 		return False
 
 	def _on_mouse_drag(
 		self, x: int, y: int, _dx: int, _dy: int, _buttons: int, _modifiers: int
 	) -> bool:
+		self._last_mouse_info = x, y, TriggerMouseInteractType.RELEASE
 		if not self.enabled:
 			return False
-		self._update_mouse_collision(x, y, TriggerMouseInteractType.HOVER)
+		self._update_mouse_collision()
 		return False
 
 	def enable(self, *args: Any, **kwargs: Any) -> None:  # noqa: D102
 		self.enabled = True
+		# Sync trigger
+		self._update_mouse_collision()
 
 	def disable(self) -> None:  # noqa: D102
 		self.enabled = False
