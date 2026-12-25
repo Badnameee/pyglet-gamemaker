@@ -233,7 +233,11 @@ class Entry(TextEntry, Widget):
 			self.scale = 1
 		if text:
 			self.clear()
-			self._doc.insert_text(0, self.initial_text)
+			# Only add text if unfocused
+			#	If focused, then clicking off makes entry believe it was edited
+			# 	due to there being text
+			if not self._focus:
+				self._doc.insert_text(0, self.initial_text)
 			self.edited = False
 		if font:
 			self._reset_style()
