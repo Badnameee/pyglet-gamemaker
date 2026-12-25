@@ -153,7 +153,7 @@ window = Window()
 # 	Only missing ID, text, scene, and anchor
 NAV_BUTTON = functools.partial(
 	TextButton,
-	image_sheet=DefaultResources.circle_button,
+	image_sheet=DefaultResources.large_circle_button,
 	image_start=0,
 	color=colors.WHITE,
 	font_info=(None, 20, 'bold'),

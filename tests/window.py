@@ -47,14 +47,14 @@ class TestScene(Scene):
 		)
 		self.button = Button(
 			'Test2',
-			DefaultResources.button,
+			DefaultResources.large_button,
 			0,
 			scene=self,
 			anchor=('center', 'center'),
 		)
 		self.text_button = TextButton(
 			'Test3',
-			DefaultResources.button,
+			DefaultResources.large_button,
 			0,
 			'Hi2',
 			scene=self,
@@ -116,14 +116,14 @@ class TestScene2(Scene):
 		)
 		self.button = Button(
 			'Test2',
-			DefaultResources.button,
+			DefaultResources.large_button,
 			0,
 			scene=self,
 			anchor=('center', 'center'),
 		)
 		self.text_button = TextButton(
 			'Test3',
-			DefaultResources.button,
+			DefaultResources.large_button,
 			0,
 			'Hi2',
 			scene=self,

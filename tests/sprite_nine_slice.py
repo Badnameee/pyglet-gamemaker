@@ -5,7 +5,6 @@ import sys
 
 sys.path.append(os.getcwd())
 
-from importlib import resources
 from pathlib import Path
 
 import pyglet
@@ -17,17 +16,14 @@ from pyglet_gamemaker.scene import Scene
 from pyglet_gamemaker.sprite.nine_slice import NineSlice, NineSliceSprite
 from pyglet_gamemaker.window import Window
 
-_tests = resources.files('tests')
-_tests_media = resources.files('tests.media')
-_nine_slice_path = 'Nine Slice.png'
-img = pyglet.resource.image(
-	Path(str(_tests_media.joinpath(_nine_slice_path)))
-	.relative_to(str(_tests))
-	.as_posix(),
-)
+script_home = str(Path(__file__).resolve().parent)
 
-pyglet.resource.path.append(str(_tests))
-pyglet.resource.reindex()
+assets_folder = 'assets'  # Required because can be imported from anywhere
+loader = pyglet.resource.Loader([assets_folder], script_home)
+
+img = loader.image(
+	'Nine Slice.png',
+)
 
 pyglet.image.Texture.default_min_filter = pyglet.image.Texture.default_mag_filter = GL_NEAREST  # fmt: skip
 

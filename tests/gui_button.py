@@ -32,7 +32,7 @@ class Scene1(Scene):
 
 		self.button = Button(
 			'Test',
-			DefaultResources.button,
+			DefaultResources.large_button,
 			0,
 			scene=self,
 			anchor=('.5', '.5'),

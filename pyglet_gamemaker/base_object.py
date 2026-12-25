@@ -108,14 +108,14 @@ class BaseObject(EventDispatcher, ABC):
 		return False
 
 	def _verify_pos(
-		self, x: float | None, y: float | None, x_name: str = 'x', y_name: str = 'y'
+		self, x: str | float | None, y: str | float | None, x_name: str = 'x', y_name: str = 'y'
 	) -> Point2D:
 		"""Verify pos is set either in arg or in scene, returning verified pos.
 
 		Args:
-			x (float | None):
+			x (str | float | None):
 				x pos of object
-			y (float | None):
+			y (str | float | None):
 				y pos of object
 			x_name (str, optional):
 				Name of arg to propagate to error.
@@ -134,7 +134,7 @@ class BaseObject(EventDispatcher, ABC):
 				raise ValueError(
 					f'"{self.ID}" is not in `{self.scene.__class__.__name__}.WIDGET_POS` = {self.scene.WIDGET_POS}.'
 				)
-			x = self.scene.WIDGET_POS[self.ID][0]  # type: ignore[assignment]
+			x = self.scene.WIDGET_POS[self.ID][0]
 		if y is None:
 			if self.scene is None:
 				raise MissingAttr(self, y_name)
@@ -142,9 +142,9 @@ class BaseObject(EventDispatcher, ABC):
 				raise ValueError(
 					f'"{self.ID}" is not in `{self.scene.__class__.__name__}.WIDGET_POS` = {self.scene.WIDGET_POS}.'
 				)
-			y = self.scene.WIDGET_POS[self.ID][1]  # type: ignore[assignment]
+			y = self.scene.WIDGET_POS[self.ID][1]
 
-		return self._convert_dynamic_pos(x, y)  # type: ignore[arg-type]
+		return self._convert_dynamic_pos(x, y)
 
 	def _verify_window(
 		self, window: Window | None, name: str = 'window', necessary: bool = False

@@ -33,7 +33,7 @@ class Scene1(Scene):
 
 		self.button = TextButton(
 			'Test',
-			DefaultResources.button,
+			DefaultResources.large_button,
 			0,
 			'This is text!',
 			scene=self,
