@@ -37,12 +37,14 @@ class DefaultResources(Enum):
 		'Default Button.png',
 		3,
 		1,
+		1,
 		atlas=False,
 		loader=_default_resources_loader,
 	)
 	circle_button = SpriteSheet(
 		'Default Circle Button.png',
 		3,
+		1,
 		1,
 		atlas=False,
 		loader=_default_resources_loader,
@@ -52,6 +54,7 @@ class DefaultResources(Enum):
 		'Default Large Button.png',
 		3,
 		1,
+		10,
 		atlas=False,
 		loader=_default_resources_loader,
 	)
@@ -59,6 +62,7 @@ class DefaultResources(Enum):
 		'Default Large Circle Button.png',
 		3,
 		1,
+		10,
 		atlas=False,
 		loader=_default_resources_loader,
 	)
