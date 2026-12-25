@@ -187,8 +187,7 @@ class Entry(TextEntry, Widget):
 			# By default, text shifts upward, clinging to the top of the box before resizing
 			# 	Somehow setting text calls something that makes default text shift back to normal
 			# 	Have to set manually as text property has guard statement for same text
-			self._doc.delete_text(0, len(text))
-			self._doc.insert_text(0, text, None)
+			self.text = text
 
 		# Register events
 		self.register_events()
@@ -400,6 +399,11 @@ class Entry(TextEntry, Widget):
 	def text(self) -> str:
 		"""The text currently in the entry. Can return default text."""
 		return self._doc.text
+
+	@text.setter
+	def text(self, txt: str) -> None:
+		self.clear()
+		self._doc.insert_text(0, txt, None)
 
 	@property
 	def text_color(self) -> Color:
