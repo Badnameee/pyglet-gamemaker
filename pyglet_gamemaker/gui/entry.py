@@ -58,10 +58,6 @@ class Entry(TextEntry, Widget):
 	base_height: int
 	"""The height without scaling"""
 
-	#* Property vars
-	_color: Color
-	_text_color: Color
-
 	def __init__(
 		self,
 		ID: str,
@@ -166,6 +162,7 @@ class Entry(TextEntry, Widget):
 		self.initial_pos = x, y
 		self.initial_anchor = self.anchor = anchor
 		self.initial_text = text
+		self.initial_text_color = text_color
 		self.base_width = self._width
 		self.base_height = self._height
 
@@ -186,7 +183,6 @@ class Entry(TextEntry, Widget):
 			self.base_height = self.height = self.height * self.font_info[1] / self.DEFAULT_FONT_SIZE  # type: ignore[assignment] # fmt: skip
 			# By default, text shifts upward, clinging to the top of the box before resizing
 			# 	Somehow setting text calls something that makes default text shift back to normal
-			# 	Have to set manually as text property has guard statement for same text
 			self.text = text
 
 		# Register events
@@ -251,7 +247,7 @@ class Entry(TextEntry, Widget):
 			0,
 			len(self._doc.text),
 			{
-				'color': self._text_color,
+				'color': self.initial_text_color,
 				'font_name': self.font_info[0],
 				'font_size': self.font_info[1],
 				'weight': self.font_info[2],  # type: ignore[misc]
@@ -453,12 +449,11 @@ class Entry(TextEntry, Widget):
 	@property
 	def color(self) -> Color:
 		"""The color of the text."""
-		return self._color
+		return self._outline.color
 
 	@color.setter
 	def color(self, val: Color) -> None:
-		self._color = val
-		self._doc.set_style(0, len(self._doc.text), {'color': str(val)})
+		self._outline.color = val
 
 	@property
 	def scale(self) -> float:  # noqa: D102
