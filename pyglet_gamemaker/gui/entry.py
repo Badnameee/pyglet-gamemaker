@@ -239,6 +239,7 @@ class Entry(TextEntry, Widget):
 			self._reset_style()
 
 	def on_commit(self, widget: TextEntry, text: str) -> None:  # noqa: D102
+		self._set_focus(False)
 		if self.dispatch:
 			self.dispatch_event('on_submit', self, text)
 
