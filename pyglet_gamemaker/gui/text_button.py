@@ -279,6 +279,9 @@ class TextButton(Widget):
 		self.button._calc_anchor()
 		self.text._calc_anchor()
 
+		# Refresh to correct text pos
+		self.pos = self.button.pos
+
 	def _enlarge(self) -> None:
 		# Enlarge the text based on button status
 
@@ -492,6 +495,7 @@ class TextButton(Widget):
 		self.text.scale = val
 		self.hover_enlarge = self.start_hover_enlarge * val
 		self._update_status()
+		self._calc_anchor()
 
 	@property
 	def status(self) -> ButtonStatus:
