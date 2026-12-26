@@ -41,15 +41,15 @@ class TextButton(Widget):
 	- Note: Setting properties directly in `.button` or `.text` can cause desync.
 		- Since property getters pull from button, setting text would not be reflected in property getter.
 
-	See `~pgm.gui.widget.Widget` for information regarding anchoring.
+	See `~pgm.base_object.BaseObject` for information regarding anchoring.
 
 	Button has three statuses: 'unpressed', 'hover', and 'pressed'.
 
-	Takes a sprite sheet (using `sprite.Spritesheet`) to render the button.
+	Takes a sprite sheet (using `~pgm.sprite.sprite_sheet.Spritesheet`) to render the button.
 	Sprite sheet must have images in a row for all of the statuses in above order.
 
 	When creating object, give the starting index of the button images.
-	For example, passing in 0 will take 0 as the unpressed image, 1 as the hovered, and 2 as the pressed.
+	For example, passing 0 will assign the following: unpressed: 0, hover: 1, pressed: 2
 
 	Dispatches:
 	- `.on_half_click()` when pressed.

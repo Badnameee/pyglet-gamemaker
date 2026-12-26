@@ -7,37 +7,98 @@ from __future__ import annotations
 
 import re
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from pyglet_gamemaker.errors import MissingAttr
 from pyglet_gamemaker.event_dispatcher import EventDispatcher
 from pyglet_gamemaker.types import FLOAT_REGEX
 
 if TYPE_CHECKING:
+	from typing import Any
+
 	from pyglet.graphics import Batch, Group
 
 	from pyglet_gamemaker.scene import Scene
-	from pyglet_gamemaker.types import Anchor, AnchorX, AnchorY, FontInfo, Point2D
+	from pyglet_gamemaker.types import (
+		Anchor,
+		AnchorX,
+		AnchorXDynamicPresetType,
+		AnchorY,
+		AnchorYDynamicPresetType,
+		FontInfo,
+		Point2D,
+	)
 	from pyglet_gamemaker.window import Window
 
 
 class BaseObject(EventDispatcher, ABC):
 	"""Base class for objects, implemented basic variables and utility methods.
 
-	Vars:
-	- `.DEFAULT_FONT_SIZE`: 12pt.
-	- `.DEFAULT_FONT_INFO`: (None, 12pt., 'normal')
+	Handles automatic event attaching using `.EVENT_TYPES`.
+	- Must call `.register_events()` for event handler names to be registered.
+
+	Objects support 3 types of anchor types:
+	- Static - A static pixel value that does not scale
+	- Dynamic Preset - Specific dynamic values with preset scales (e.g. **'left', 'center', 'right'**)
+		- See `~pgm.types.AnchorXDynamicPresetValues` and `~pgm.types.AnchorYDynamicPresetValues` for all values.
+		- Updates when editing dimensions
+	- Dynamic - A float representing the ratio of width/height the anchor should be
+		- e.g. ('0.5', '0.5') = ('center', 'center')
+		- Updates when editing dimensions
+
+	Const Vars (default values; hard code these):
+	- `.DEFAULT_FONT_SIZE` = 12pt.
+	- `.DEFAULT_FONT_INFO` = (None, 12pt., 'normal')
+	- `.EVENT_TYPES`: Place events that will be dispatched by object here
+
+	Instance Vars (useful var names; set at runtime):
 	- `.ID`
 	- `.window`
 	- `.scene`
+	- `.dispatch`: If False, don't dispatch events to handlers
+	- `.raw_anchor`: Holds the raw anchor position (static/dynamic) of object
+	- `.mouse_detection`: If False, don't attach events (e.g. mouse) to window
 
 	Methods:
 	- `._process_font_info()`
 	- `.verify_...()`: 'pos', 'window', 'batch', 'group'
 	- `._convert_dynamic_pos()`
+	- `.add_trigger_to_physics_backend()`
+
+	Required Properties:
+	- `.x`
+	- `.y`
+	- `.pos`
+	- `.anchor_x`
+	- `.anchor_y`
+	- `.anchor`
+
+	Required Methods:
+	- `._calc_anchor()`: Calculate the static anchor with raw_anchor
+	- `.enable()`: Enable logic of object (not rendering)
+	- `.disable()`: Disable logic of object (not rendering)
+
+	Optional Methods:
+	- `.show()`: Make object visible
+	- `.hide()`: Make object invisible
+
+	Optional Properties:
+	- `.width`
+	- `.height`
+	- `.scale`
 	"""
 
 	#* CONSTS
+	CONVERT_DYNAMIC: dict[
+		AnchorXDynamicPresetType | AnchorYDynamicPresetType, float
+	] = {
+		'left': 0,
+		'bottom': 0,
+		'center': 0.5,
+		'right': 1,
+		'top': 1,
+	}
+	"""Converts dynamic anchor to multiplier"""
 	DEFAULT_FONT_SIZE: int = 12
 	"""Default pyglet/pgm font size"""
 	DEFAULT_FONT_INFO: FontInfo = None, DEFAULT_FONT_SIZE, 'normal'
@@ -50,6 +111,38 @@ class BaseObject(EventDispatcher, ABC):
 	"""Window object is associated with"""
 	scene: Scene | None
 	"""The scene the object is from."""
+	dispatch: bool
+	"""If False, don't dispatch events to handlers"""
+	raw_anchor: Anchor = 0, 0
+	"""Raw anchor position (static/dynamic) of object"""
+	mouse_detection: bool
+	"""If False, don't attach events (e.g. mouse) to window"""
+
+	#* Property vars
+	_pos: Point2D = 0, 0
+	_anchor: Point2D = 0, 0
+	_scale: float = 1
+
+	def add_trigger_to_physics_backend(self) -> None:
+		"""Attempt to add a TRIGGER to the physics backend. Do not call on non-trigger objects."""
+		if not self.window:
+			raise TypeError(
+				f'{self.__class__.__name__}({self.ID}) must have a window to add to physics backend. To disable, use "_auto_collide=False".'
+			)
+		if not self.scene:
+			raise TypeError(
+				f'{self.__class__.__name__}({self.ID}) must have a scene to add to physics backend. To disable, use "_auto_collide=False".'
+			)
+		self.window.add_trigger(self.scene, self)  # type: ignore[arg-type] # Cannot insert guard statement without circular import
+
+	def bind_mouse(self) -> None:
+		"""Bind mouse events to object."""
+		self.window.push_handlers(  # type: ignore[union-attr]
+			on_mouse_press=self._on_mouse_press,
+			on_mouse_release=self._on_mouse_release,
+			on_mouse_motion=self._on_mouse_motion,
+			on_mouse_drag=self._on_mouse_drag,
+		)
 
 	def _process_font_info(self, font: FontInfo) -> FontInfo:
 		"""Add default values to font info, can use scene.
@@ -108,7 +201,11 @@ class BaseObject(EventDispatcher, ABC):
 		return False
 
 	def _verify_pos(
-		self, x: str | float | None, y: str | float | None, x_name: str = 'x', y_name: str = 'y'
+		self,
+		x: str | float | None,
+		y: str | float | None,
+		x_name: str = 'x',
+		y_name: str = 'y',
 	) -> Point2D:
 		"""Verify pos is set either in arg or in scene, returning verified pos.
 
@@ -263,18 +360,6 @@ class BaseObject(EventDispatcher, ABC):
 
 		return x, y  # type: ignore[return-value]
 
-	def add_trigger_to_physics_backend(self) -> None:
-		"""Attempt to add a TRIGGER to the physics backend. Do not call on non-trigger objects."""
-		if not self.window:
-			raise TypeError(
-				f'{self.__class__.__name__}({self.ID}) must have a window to add to physics backend. To disable, use "_auto_collide=False".'
-			)
-		if not self.scene:
-			raise TypeError(
-				f'{self.__class__.__name__}({self.ID}) must have a scene to add to physics backend. To disable, use "_auto_collide=False".'
-			)
-		self.window.add_trigger(self.scene, self)  # type: ignore[arg-type] # Cannot insert guard statement without circular import
-
 	@abstractmethod
 	def _calc_anchor(self) -> None:
 		"""Calculate new anchor and sync position."""
@@ -286,6 +371,34 @@ class BaseObject(EventDispatcher, ABC):
 	@abstractmethod
 	def disable(self) -> None:
 		"""Disable object."""
+
+	def show(self) -> None:
+		"""Make object visible."""
+
+	def hide(self) -> None:
+		"""Make object invisible."""
+
+	def _on_mouse_press(self, x: int, y: int, buttons: int, modifiers: int) -> bool:
+		raise NotImplementedError(
+			f'{self.__class__.__name__} does not implement "._on_mouse_press()" method.'
+		)
+
+	def _on_mouse_release(self, x: int, y: int, buttons: int, modifiers: int) -> bool:
+		raise NotImplementedError(
+			f'{self.__class__.__name__} does not implement "._on_mouse_release()" method.'
+		)
+
+	def _on_mouse_motion(self, x: int, y: int, dx: int, dy: int) -> bool:
+		raise NotImplementedError(
+			f'{self.__class__.__name__} does not implement "._on_mouse_motion()" method.'
+		)
+
+	def _on_mouse_drag(
+		self, x: int, y: int, dx: int, dy: int, buttons: int, modifiers: int
+	) -> bool:
+		raise NotImplementedError(
+			f'{self.__class__.__name__} does not implement "._on_mouse_drag()" method.'
+		)
 
 	@property
 	@abstractmethod
@@ -314,7 +427,7 @@ class BaseObject(EventDispatcher, ABC):
 	@property
 	@abstractmethod
 	def pos(self) -> Point2D:
-		"""Widget's anchor point."""
+		"""Object's anchor point."""
 
 	@pos.setter
 	@abstractmethod
@@ -351,7 +464,7 @@ class BaseObject(EventDispatcher, ABC):
 	@property
 	@abstractmethod
 	def anchor(self) -> Point2D:
-		"""Widget anchor offset.
+		"""Object anchor offset.
 
 		Can be set in px or dynamic.
 		"""
@@ -359,3 +472,27 @@ class BaseObject(EventDispatcher, ABC):
 	@anchor.setter
 	@abstractmethod
 	def anchor(self, val: Anchor) -> None: ...
+
+	@property
+	def width(self) -> int | float:
+		"""Width of object."""
+		raise NotImplementedError(
+			f'{self.__class__.__name__} does not implement ".width" property.'
+		)
+
+	@property
+	def height(self) -> int | float:
+		"""Height of object."""
+		raise NotImplementedError(
+			f'{self.__class__.__name__} does not implement ".height" property.'
+		)
+
+	@property
+	def scale(self) -> float:
+		"""Scale of object."""
+		raise NotImplementedError(
+			f'{self.__class__.__name__} does not implement ".scale" property.'
+		)
+
+	@scale.setter
+	def scale(self, val: float) -> None: ...

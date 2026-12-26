@@ -21,5 +21,9 @@ for test_num, test in enumerate(Path('tests').iterdir(), 1):
 	if test in skip:
 		continue
 
-	print(f'\n-----------------------------\nStarting test #{test_num}: "{test}"\n\n')
+	print(
+		'\n'
+		f'Test #{test_num}: "{test}"\n'
+		'-----------------------------------------------------------------'
+	)
 	exec(f'import {test}')  # Run actual test # noqa: S102

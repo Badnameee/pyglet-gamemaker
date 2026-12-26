@@ -122,6 +122,7 @@ class TriggerInteractType(IntEnum):
 
 class TriggerMouseInteractType(Enum):
 	"""All possible ways mouse can interact with trigger."""
+
 	HOVER = auto()
 	PRESS = auto()
 	RELEASE = auto()

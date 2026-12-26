@@ -32,7 +32,7 @@ if TYPE_CHECKING:
 class Button(_PushButton, Widget):
 	"""A basic 2D button.
 
-	See `~pgm.gui.widget.Widget` for information regarding anchoring.
+	See `~pgm.base_object.BaseObject` for information regarding anchoring.
 
 	Button has three statuses: 'unpressed', 'hover', and 'pressed'.
 

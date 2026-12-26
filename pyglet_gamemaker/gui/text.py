@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 class Text(Label, Widget):
 	"""A 2D label. Supports anchoring and rotation around anchor.
 
-	See `~pgm.gui.widget.Widget` for information regarding anchoring.
+	See `~pgm.base_object.BaseObject` for information regarding anchoring.
 	"""
 
 	#* Instance vars

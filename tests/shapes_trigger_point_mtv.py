@@ -9,7 +9,6 @@ from typing import Any
 
 from pyglet_gamemaker.collision.rect import Rect
 from pyglet_gamemaker.scene import Scene
-from pyglet_gamemaker.types import TriggerMouseInteractType
 from pyglet_gamemaker.window import Window
 
 
@@ -48,17 +47,13 @@ class Scene1(Scene):
 	def on_mouse_trigger_motion(self, trigger, x, y, MTV):
 		if not self.test_press:
 			self.r1.pos += MTV
-			self.r1.trigger._update_mouse_collision(
-				x, y, TriggerMouseInteractType.HOVER
-			)
+			self.r1.trigger._update_mouse_collision()
 
 	def on_mouse_trigger_exit(self, trigger, x, y):
 		# print(f'Mouse exited {trigger.ID} @ ({x}, {y})')
 		if not self.test_press:
 			self.r1.pos = self.r2.pos
-			self.r1.trigger._update_mouse_collision(
-				x, y, TriggerMouseInteractType.HOVER
-			)
+			self.r1.trigger._update_mouse_collision()
 
 	def on_mouse_trigger_press(self, trigger, x, y, MTV):
 		print(f'Mouse pressed {trigger.ID} @ ({x}, {y})')

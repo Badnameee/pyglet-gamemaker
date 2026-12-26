@@ -37,10 +37,10 @@ if TYPE_CHECKING:
 class Entry(TextEntry, Widget):
 	"""A text entry with custom anchor support. Supports anchoring with specific pixel values or dynamic.
 
-	See `~pgm.gui.widget.Widget` for information regarding anchoring.
+	See `~pgm.base_object.BaseObject` for information regarding anchoring.
 
 	Dispatches:
-	- `on_submit()` when enter/return key is pressed on the entry.
+	- `on_submit()` when enter/return key is pressed in the entry.
 	"""
 
 	#* CONSTS
@@ -234,7 +234,7 @@ class Entry(TextEntry, Widget):
 		if text:
 			self.clear()
 			# Only add text if unfocused
-			#	If focused, then clicking off makes entry believe it was edited
+			# 	If focused, then clicking off makes entry believe it was edited
 			# 	due to there being text
 			if not self._focus:
 				self._doc.insert_text(0, self.initial_text)
