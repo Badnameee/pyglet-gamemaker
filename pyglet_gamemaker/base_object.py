@@ -484,15 +484,9 @@ class BaseObject(EventDispatcher, ABC):
 			f'{self.__class__.__name__} does not implement ".scale" property.'
 		)
 
-	@scale.setter
-	def scale(self, val: float) -> None: ...
-
 	@property
 	def visible(self) -> bool:
 		"""Visibility of object."""
 		raise NotImplementedError(
 			f'{self.__class__.__name__} does not implement ".visible" property.'
 		)
-
-	@visible.setter
-	def visible(self, val: bool) -> None: ...
