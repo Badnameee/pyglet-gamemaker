@@ -68,10 +68,10 @@ class BaseObject(EventDispatcher, ABC):
 	Required Properties:
 	- `.x`
 	- `.y`
-	- `.pos`
+	- `.pos` (private helper: `._pos`)
 	- `.anchor_x`
 	- `.anchor_y`
-	- `.anchor`
+	- `.anchor` (private helper: `._anchor`, see `.raw_anchor`)
 
 	Required Methods:
 	- `._calc_anchor()`: Calculate the static anchor with raw_anchor
@@ -114,6 +114,10 @@ class BaseObject(EventDispatcher, ABC):
 	"""Raw anchor position (static/dynamic) of object"""
 	mouse_detection: bool
 	"""If False, don't attach events (e.g. mouse) to window"""
+
+	#* Property vars
+	_pos: Point2D = 0, 0
+	_anchor: Point2D = 0, 0
 
 	def add_trigger_to_physics_backend(self) -> None:
 		"""Attempt to add a TRIGGER to the physics backend. Do not call on non-trigger objects."""

@@ -38,10 +38,6 @@ class Sprite(PySprite, Widget):
 	Supports scaling and setting width/height.
 	"""
 
-	# * Property vars
-	_pos: Point2D
-	_anchor: Point2D = 0, 0
-
 	def __init__(
 		self,
 		ID: str,
