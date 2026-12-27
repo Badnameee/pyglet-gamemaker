@@ -182,7 +182,7 @@ class Entry(TextEntry, Widget):
 
 		# Automatically adjust height to font size
 		if self.font_info[1] is not None:
-			self.base_height = self.height = self.height * self.font_info[1] / self.DEFAULT_FONT_SIZE  # type: ignore[assignment] # fmt: skip
+			self.base_height = self.height = self.height * self.font_info[1] / self._PYGLET_DEFAULT_FONT_SIZE  # type: ignore[assignment] # fmt: skip
 			# By default, text shifts upward, clinging to the top of the box before resizing
 			# 	Somehow setting text calls something that makes default text shift back to normal
 			self.text = text

@@ -164,6 +164,32 @@ class Button(_PushButton, Widget):
 		if dispatch:
 			self.bind_events(**kwargs)
 
+	def reset(
+		self,
+		pos: bool = True,
+		anchor: bool = True,
+		scale: bool = True,
+	) -> None:
+		"""Reset entry to initial state. Optional arguments control which parts get reset.
+
+		Args:
+			pos (bool, optional):
+				If True, reset the position.
+				Defaults to True.
+			anchor (bool, optional):
+				If True, reset the anchoring.
+				Defaults to True.
+			scale (bool, optional):
+				If True, reset the scale.
+				Defaults to True.
+		"""
+		if pos:
+			self.pos = self.initial_pos
+		if anchor:
+			self.anchor = self.initial_anchor
+		if scale:
+			self.scale = 1
+
 	def update_sheet(
 		self,
 		image_sheet: SpriteSheet | DefaultResources | None,

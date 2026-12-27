@@ -100,6 +100,11 @@ class BaseObject(EventDispatcher, ABC):
 	"""Default pyglet/pgm font size"""
 	DEFAULT_FONT_INFO: FontInfo = None, DEFAULT_FONT_SIZE, 'normal'
 	"""The default font info"""
+	_PYGLET_DEFAULT_FONT_SIZE: int = 12
+	"""Used internally to scale objects based on pyglet's hardcoded default font value.
+	
+	DO NOT CHANGE
+	"""
 
 	#* Instance vars
 	ID: str

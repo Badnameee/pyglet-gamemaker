@@ -36,14 +36,11 @@ class Widget(BaseObject, ABC):
 	"""Original position of widget"""
 	initial_anchor: Anchor = 0, 0
 	"""Original anchor offset of widget"""
-	initial_scale: float = 1
-	"""Original scale offset of widget"""
 
 	def reset(
 		self,
 		pos: bool = True,
 		anchor: bool = True,
-		scale: bool = True,
 	) -> None:
 		"""Reset widget to initial state. Args control which parts get reset.
 
@@ -54,13 +51,8 @@ class Widget(BaseObject, ABC):
 			anchor (bool, optional):
 				If True, reset the anchoring.
 				Defaults to True.
-			scale (bool, optional):
-				If True, reset the scale.
-				Defaults to True.
 		"""
 		if pos:
 			self.pos = self.initial_pos
 		if anchor:
 			self.anchor = self.initial_anchor
-		if scale:
-			self.scale = self.initial_scale
