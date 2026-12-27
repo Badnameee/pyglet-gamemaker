@@ -39,11 +39,15 @@ class Text(Label, Widget):
 	See `~pgm.base_object.BaseObject` for information regarding anchoring.
 	"""
 
-	#* Instance vars
+	# * Instance vars
 	font_info: FontInfo
 	"""The font information"""
 	initial_text: str
 	"""Text that Text widget resets to when resetting text"""
+
+	# * Property vars
+	_pos: Point2D
+	_anchor: Point2D = 0, 0
 
 	def __init__(
 		self,

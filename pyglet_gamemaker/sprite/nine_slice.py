@@ -42,6 +42,10 @@ class NineSlice(AbstractImage):
 	To use on a Sprite, pass `NineSlice` object into `NineSliceSprite`.
 	"""
 
+	# * Property vars
+	_pos: Point2D
+	_anchor: Point2D = 0, 0
+
 	def __init__(
 		self,
 		image: AbstractImage,
@@ -336,7 +340,7 @@ class NineSliceSprite(Sprite, Widget):
 		if isinstance(self.raw_anchor[0], str):
 			# Original dynamic anchor
 			if self.raw_anchor[0] in AnchorXDynamicPresetValues:
-				anchor_x = self.CONVERT_DYNAMIC[self.raw_anchor[0]] * self.width  # type: ignore[index]
+				anchor_x = self.CONVERT_DYNAMIC[self.raw_anchor[0]] * self.width
 			elif re.fullmatch(FLOAT_REGEX, self.raw_anchor[0]):
 				anchor_x = float(self.raw_anchor[0]) * self.width
 			else:
@@ -351,7 +355,7 @@ class NineSliceSprite(Sprite, Widget):
 		if isinstance(self.raw_anchor[1], str):
 			# Original dynamic anchor
 			if self.raw_anchor[1] in AnchorYDynamicPresetValues:
-				anchor_y = self.CONVERT_DYNAMIC[self.raw_anchor[1]] * self.height  # type: ignore[index]
+				anchor_y = self.CONVERT_DYNAMIC[self.raw_anchor[1]] * self.height
 			elif re.fullmatch(FLOAT_REGEX, self.raw_anchor[1]):
 				anchor_y = float(self.raw_anchor[1]) * self.height
 			else:

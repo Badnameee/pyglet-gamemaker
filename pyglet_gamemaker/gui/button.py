@@ -49,10 +49,10 @@ class Button(_PushButton, Widget):
 	Use kwargs to attach event handlers.
 	"""
 
-	#* CONSTS
+	# * CONSTS
 	EVENT_TYPES = 'on_half_click', 'on_full_click'
 
-	#* Instance vars
+	# * Instance vars
 	unpressed_img: AbstractImage
 	"""Image of unpressed button"""
 	hover_img: AbstractImage
@@ -64,7 +64,11 @@ class Button(_PushButton, Widget):
 	status: ButtonStatus = ButtonStatus.UNPRESSED
 	"""Status of button"""
 
-	#* Private vars
+	# * Property vars
+	_pos: Point2D
+	_anchor: Point2D = 0, 0
+
+	# * Private vars
 	_last_mouse_pos: tuple[int, int] = 0, 0
 	_prev_status: ButtonStatus
 

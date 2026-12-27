@@ -43,10 +43,10 @@ class Entry(TextEntry, Widget):
 	- `on_submit()` when enter/return key is pressed in the entry.
 	"""
 
-	#* CONSTS
+	# * CONSTS
 	EVENT_TYPES = ('on_submit',)
 
-	#* Instance Vars
+	# * Instance Vars
 	initial_text: str
 	"""Initial text to display"""
 	edited: bool = False
@@ -57,6 +57,10 @@ class Entry(TextEntry, Widget):
 	"""The width without scaling"""
 	base_height: int
 	"""The height without scaling"""
+
+	# * Property vars
+	_pos: Point2D
+	_anchor: Point2D = 0, 0
 
 	def __init__(
 		self,
