@@ -49,6 +49,8 @@ class Entry(TextEntry, Widget):
 	#* Instance Vars
 	initial_text: str
 	"""Initial text to display"""
+	initial_text_color: Color
+	"""Initial text color"""
 	edited: bool = False
 	"""If True, entry text has been edited. If False, remove default text when focused."""
 	font_info: FontInfo
