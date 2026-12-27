@@ -39,7 +39,7 @@ class BaseObject(EventDispatcher, ABC):
 
 	Objects support 3 types of anchor types:
 	- Static - A static pixel value that does not scale
-	- Dynamic Preset - Specific dynamic values with preset scales (e.g. **'left', 'center', 'right'**)
+	- Dynamic Preset - Specific dynamic values with preset scales ('left'/'bottom', 'center', 'right'/'top')
 		- See `~pgm.types.AnchorXDynamicPresetValues` and `~pgm.types.AnchorYDynamicPresetValues` for all values.
 		- Updates when editing dimensions
 	- Dynamic - A float representing the ratio of width/height the anchor should be
@@ -78,14 +78,11 @@ class BaseObject(EventDispatcher, ABC):
 	- `.enable()`: Enable logic of object (not rendering)
 	- `.disable()`: Disable logic of object (not rendering)
 
-	Optional Methods:
-	- `.show()`: Make object visible
-	- `.hide()`: Make object invisible
-
 	Optional Properties:
 	- `.width`
 	- `.height`
 	- `.scale`
+	- `.visible`
 	"""
 
 	#* CONSTS
@@ -117,11 +114,6 @@ class BaseObject(EventDispatcher, ABC):
 	"""Raw anchor position (static/dynamic) of object"""
 	mouse_detection: bool
 	"""If False, don't attach events (e.g. mouse) to window"""
-
-	#* Property vars
-	_pos: Point2D = 0, 0
-	_anchor: Point2D = 0, 0
-	_scale: float = 1
 
 	def add_trigger_to_physics_backend(self) -> None:
 		"""Attempt to add a TRIGGER to the physics backend. Do not call on non-trigger objects."""
@@ -372,12 +364,6 @@ class BaseObject(EventDispatcher, ABC):
 	def disable(self) -> None:
 		"""Disable object."""
 
-	def show(self) -> None:
-		"""Make object visible."""
-
-	def hide(self) -> None:
-		"""Make object invisible."""
-
 	def _on_mouse_press(self, x: int, y: int, buttons: int, modifiers: int) -> bool:
 		raise NotImplementedError(
 			f'{self.__class__.__name__} does not implement "._on_mouse_press()" method.'
@@ -496,3 +482,13 @@ class BaseObject(EventDispatcher, ABC):
 
 	@scale.setter
 	def scale(self, val: float) -> None: ...
+
+	@property
+	def visible(self) -> bool:
+		"""Visibility of object."""
+		raise NotImplementedError(
+			f'{self.__class__.__name__} does not implement ".visible" property.'
+		)
+
+	@visible.setter
+	def visible(self, val: bool) -> None: ...
