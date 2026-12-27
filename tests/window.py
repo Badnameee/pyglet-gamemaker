@@ -71,7 +71,7 @@ class TestScene(Scene):
 	def on_full_click(self, button):
 		print(f'{self.__class__.__name__}: "{button.ID}" was fully pressed!')
 		if button.ID == 'Test3':
-			self.dispatch_event('on_scene_change', 'TestScene2')
+			self.change_scene('TestScene2')
 
 	def enable(self, *args: Any, **kwargs: Any):
 		print(f'{self.__class__.__name__} enabled')
@@ -140,7 +140,7 @@ class TestScene2(Scene):
 	def on_full_click(self, button):
 		print(f'{self.__class__.__name__}: "{button.ID}" was fully pressed!')
 		if button.ID == 'Test3':
-			self.dispatch_event('on_scene_change', 'TestScene')
+			self.change_scene('TestScene')
 
 	def enable(self, *args: Any, **kwargs: Any):
 		print(f'{self.__class__.__name__} enabled')
