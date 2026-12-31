@@ -45,6 +45,9 @@ class Text(Label, Widget):
 	initial_text: str
 	"""Text that Text widget resets to when resetting text"""
 
+	#* Property vars
+	_scale: float = 1
+
 	def __init__(
 		self,
 		ID: str,
