@@ -14,13 +14,16 @@ if TYPE_CHECKING:
 class EventDispatcher(_EventDispatcher):
 	"""Fork of `pyglet.event.EventDispatcher` allowing for automatic integration with pgm.
 
+	Constant Vars:
+	- `.EVENT_TYPES`: Place events that will be dispatched by object here
+
 	Methods:
 	- `.register_events`: register all events from `.EVENT_TYPES` at once
 	- `.bind_events`: Bind **kwargs and scene methods
 	"""
 
 	#* CONSTS
-	EVENT_TYPES: tuple[str, ...] = ()
+	EVENT_TYPES: tuple[()] | tuple[str, ...] = ()
 	"""The event names that a widget can dispatch"""
 
 	#* Instance vars

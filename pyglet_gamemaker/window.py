@@ -48,6 +48,8 @@ class Window(PygletWin):  # type: ignore[misc]
 	"""Stores all the scenes in the game"""
 	scene: str = ''
 	"""The currently running scene"""
+	subscene: Scene | None = None
+	"""The currently running subscene"""
 	centered: bool
 	"""If True, the window is centered. Do not set."""
 	triggers: dict[str, set[Trigger | Hitbox]]
@@ -209,10 +211,14 @@ class Window(PygletWin):  # type: ignore[misc]
 	def on_draw(self) -> None:  # noqa: D102
 		self.clear()
 		self.scenes[self.scene].batch.draw()
+		if self.subscene is not None:
+			self.subscene.batch.draw()
 
 	def _on_window_close(self, window: Window) -> None:
 		"""Run when window closed. Used to disable running scene."""
 		self.scenes[self.scene].disable()
+		if self.subscene is not None:
+			self.subscene.disable()
 
 	def add_scene(self, scene: Scene) -> None:
 		"""Add a scene to the game."""
@@ -226,7 +232,7 @@ class Window(PygletWin):  # type: ignore[misc]
 			self.scene = scene.name
 
 	def pop_scene(self, name: str) -> Scene:
-		"""Pop and scene (by name) from the game."""
+		"""Pop a scene (by name) from the game."""
 		return self.scenes.pop(name)
 
 	def add_trigger(self, scene: Scene, trigger: Trigger) -> None:
@@ -246,8 +252,17 @@ class Window(PygletWin):  # type: ignore[misc]
 		# 	Arbitrary data can be passed if more information is needed
 
 		# Disable previous scene
+		self.scenes[self.scene].set_subscene(None)
 		self.scenes[self.scene].disable()
 		# Update scene
 		self.scene = new_scene
 		# Enable new scene
 		self.scenes[self.scene].enable(*args, **kwargs)
+
+	def _set_subscene(self, scene: Scene | None) -> None:
+		"""Set the subscene of the current scene to the given scene."""
+		if self.subscene is not None:
+			self.subscene.disable()
+		self.subscene = scene
+		if self.subscene is not None:
+			self.subscene.enable()

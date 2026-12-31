@@ -40,14 +40,16 @@ class Scene(ABC):
 	- `.HUD_group` - All HUD items, special as it ignores view matrix
 
 	Vars:
-	- `.WIDGET_POS`: Positions of widgets as scale to window (see `.WIDGET_POS`)
-	- `.DEFAULT_FONT_INFO`: The default font information used if none passed into methods
+	- `.WIDGET_POS`: Positions of widgets as a scalar relative to window dimensions (see `.WIDGET_POS`)
+	- `.DEFAULT_FONT_INFO`: The default font information used if None passed into methods
 
 	Methods:
 	- `.change_scene()`: Change the scene to a new one. Can pass in extra data that gets passed to `new_scene.enable()`.
 		Additionally, scenes can access the window, scenes can directly see other scene data.
+	- `.set_subscene()`: Change the subscene, use super() when overriding.
+		Use to change certain things on main scene when setting subscene.
 
-	Required Methods (**do not override `.__init__`**):
+	Required Methods (`__init__()` has default definition):
 	- `.initialize()`: The initializer that runs when adding scene to window
 	- `.enable()`: Enable scene (not rendering, just logic)
 	- `.disable()`: Disable scene (not rendering, just logic)
@@ -136,6 +138,15 @@ class Scene(ABC):
 				Any extra data
 		"""
 		self.window._change_scene(new_scene, *args, **kwargs)
+
+	def set_subscene(self, subscene: Scene | None) -> None:
+		"""Set the subscene to the given scene. This will allow it to render over the main scene.
+
+		Setting to None removes the subscene.
+
+		- Override to handle logic when subscene is set.
+		"""
+		self.window._set_subscene(subscene)
 
 	@abstractmethod
 	def initialize(self) -> None:
