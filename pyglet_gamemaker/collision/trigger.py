@@ -451,12 +451,7 @@ class Trigger(BaseObject):
 
 		# Get trigger if not subclass
 		if not isinstance(other, Trigger):
-			if isinstance(other, HasHitbox):
-				other = other.trigger
-			else:
-				raise TypeError(
-					f'Hitbox passed to "Trigger.collide()" method is of type {other.__class__.__name__}, which does not contain a `.trigger` attribute.'
-				)
+			other = other.trigger
 
 		if not self.enabled or not other.enabled:
 			return False, None

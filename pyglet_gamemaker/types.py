@@ -57,7 +57,7 @@ __all__ = [
 
 
 from collections.abc import Callable
-from typing import Any, Literal, Protocol, runtime_checkable
+from typing import Any, Literal, Protocol
 
 Point2D = tuple[float, float]
 DynamicPoint2D = tuple[str | float, str | float]
@@ -128,14 +128,12 @@ class TriggerMouseInteractType(Enum):
 	RELEASE = auto()
 
 
-@runtime_checkable
 class HasHitbox(Protocol):
 	"""Protocol Class for an object with a trigger attribute."""
 
 	trigger: Trigger
 
 
-@runtime_checkable
 class HasID(Protocol):
 	"""Protocol Class for an object with an ID attribute."""
 

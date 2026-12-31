@@ -63,6 +63,8 @@ class EventDispatcher(_EventDispatcher):
 				)
 
 		# Next check for scene-wide implementation
+		if not hasattr(self, 'scene'):
+			return
 		for event in self.EVENT_TYPES:
 			# Already added above
 			if event in kwargs:
