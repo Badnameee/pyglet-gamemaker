@@ -950,6 +950,12 @@ class Trigger(BaseObject):
 		self._angle = val
 		self._calc_coords()
 
+	@property
+	def visible(self) -> bool: # noqa: D102
+		return False
+	@visible.setter
+	def visible(self, val: bool) -> None: ... # Do not error to allow for iterating and setting
+
 	def __str__(self) -> str:
 		return (
 			f'Trigger({self.ID}): Subtype "{self.subtype}" @ {self._trans_pos} @ {self.angle} rad | {self.anchor} anchored\n'

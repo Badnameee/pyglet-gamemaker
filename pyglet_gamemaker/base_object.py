@@ -72,6 +72,7 @@ class BaseObject(EventDispatcher, ABC):
 	- `.anchor_x`
 	- `.anchor_y`
 	- `.anchor` (private helper: `._anchor`, see `.raw_anchor`)
+	- `.visible`
 
 	Required Methods:
 	- `._calc_anchor()`: Calculate the static anchor with raw_anchor
@@ -82,7 +83,6 @@ class BaseObject(EventDispatcher, ABC):
 	- `.width`
 	- `.height`
 	- `.scale`
-	- `.visible`
 	"""
 
 	#* CONSTS
@@ -469,6 +469,18 @@ class BaseObject(EventDispatcher, ABC):
 	def anchor(self, val: Anchor) -> None: ...
 
 	@property
+	@abstractmethod
+	def visible(self) -> bool:
+		"""Visibility of object."""
+		raise NotImplementedError(
+			f'{self.__class__.__name__} does not implement ".visible" property.'
+		)
+
+	@visible.setter
+	@abstractmethod
+	def visible(self, val: bool) -> None: ...
+
+	@property
 	def width(self) -> int | float:
 		"""Width of object."""
 		raise NotImplementedError(
@@ -487,11 +499,4 @@ class BaseObject(EventDispatcher, ABC):
 		"""Scale of object."""
 		raise NotImplementedError(
 			f'{self.__class__.__name__} does not implement ".scale" property.'
-		)
-
-	@property
-	def visible(self) -> bool:
-		"""Visibility of object."""
-		raise NotImplementedError(
-			f'{self.__class__.__name__} does not implement ".visible" property.'
 		)

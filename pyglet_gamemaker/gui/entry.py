@@ -476,5 +476,12 @@ class Entry(TextEntry, Widget):
 		self.height = int(self.base_height * val)
 		self._scale = val
 
+	@property
+	def visible(self) -> bool: # noqa: D102
+		return self._visible
+	@visible.setter
+	def visible(self, val: bool) -> None:
+		self._visible = self._layout.visible = self._outline.visible = self._caret.visible = val
+
 	def __str__(self) -> str:
 		return f'Entry ({self.ID}): "{self.text}" @ {self.pos} @ {self.scale}x scale | {self.raw_anchor} anchored'

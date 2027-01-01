@@ -388,6 +388,13 @@ class Hitbox(BaseObject):
 			f'- Coords: {self.trigger.coords}'
 		)
 
+	@property
+	def visible(self) -> bool: # noqa: D102
+		return self.render.visible
+	@visible.setter
+	def visible(self, val: bool) -> None:
+		self.render.visible = val
+
 
 class HitboxCircle(BaseObject):
 	"""Holds a Circle Hitbox with `.trigger` and `.render` objects."""
@@ -639,6 +646,13 @@ class HitboxCircle(BaseObject):
 	@hitbox_color.setter
 	def hitbox_color(self, val: Color) -> None:
 		self.render.color = val
+
+	@property
+	def visible(self) -> bool: # noqa: D102
+		return self.render.visible
+	@visible.setter
+	def visible(self, val: bool) -> None:
+		self.render.visible = val
 
 	def __str__(self) -> str:
 		return f'HitboxCircle("{self.ID}"): Subtype "Circle" @ {self.trigger._trans_pos} @ {self.trigger.radius} size @ {self.angle} rad | {self.anchor} anchored'
