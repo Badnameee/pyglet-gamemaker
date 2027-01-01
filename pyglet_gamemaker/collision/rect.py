@@ -109,8 +109,6 @@ class Rect(Hitbox):
 		self.ID = ID
 		self.scene = scene
 		self.window = self._verify_window(window, necessary=mouse_detection)
-		if auto_collide:
-			self.add_trigger_to_physics_backend()
 
 		super().__init__(
 			ID,
