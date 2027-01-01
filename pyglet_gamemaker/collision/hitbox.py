@@ -142,7 +142,7 @@ class Hitbox(BaseObject):
 
 		self.subtype = _subtype
 		# Refresh anchor to make sure correct ._calc_coords is called
-		self.anchor = self.anchor
+		self._calc_coords()
 
 	@classmethod
 	def from_rect(
