@@ -164,7 +164,7 @@ class Rect(Hitbox):
 			(self.trigger._raw_coords[3][0] + val, self.trigger._raw_coords[2][1]),
 			self.trigger._raw_coords[3],
 		)
-		self._calc_coords()
+		self._calc_anchor()
 
 	@property
 	def height(self) -> float:
@@ -182,7 +182,7 @@ class Rect(Hitbox):
 			(self.trigger._raw_coords[2][0], self.trigger._raw_coords[1][1] + val),
 			(self.trigger._raw_coords[3][0], self.trigger._raw_coords[0][1] + val),
 		)
-		self._calc_coords()
+		self._calc_anchor()
 
 	def __str__(self) -> str:
 		return f'Rect("{self.ID}"): {self.width}x{self.height} @ {self.trigger._trans_pos} @ {self.angle} rad | {self.anchor} anchored'

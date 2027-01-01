@@ -278,9 +278,8 @@ class Hitbox(BaseObject):
 		self.render.x = self.trigger.coords[0][0]
 		self.render.y = self.trigger.coords[0][1]
 
-	def _calc_anchor(self, call_trigger: bool = False) -> None:
-		if call_trigger:
-			self.trigger._calc_anchor()
+	def _calc_anchor(self) -> None:
+		self.trigger._calc_anchor()
 		self._calc_coords()
 
 	def enable(self, *args: Any, **kwargs: Any) -> None:  # noqa: D102
@@ -338,7 +337,7 @@ class Hitbox(BaseObject):
 	@anchor_x.setter
 	def anchor_x(self, val: AnchorX) -> None:
 		self.trigger.anchor_x = val
-		self._calc_anchor()
+		self._calc_coords()
 
 	@property
 	def anchor_y(self) -> float:
@@ -351,7 +350,7 @@ class Hitbox(BaseObject):
 	@anchor_y.setter
 	def anchor_y(self, val: AnchorY) -> None:
 		self.trigger.anchor_y = val
-		self._calc_anchor()
+		self._calc_coords()
 
 	@property
 	def anchor(self) -> Point2D:
@@ -361,7 +360,7 @@ class Hitbox(BaseObject):
 	@anchor.setter
 	def anchor(self, val: Anchor) -> None:
 		self.trigger.anchor = val
-		self._calc_anchor()
+		self._calc_coords()
 
 	@property
 	def angle(self) -> float:
